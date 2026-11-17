@@ -1,0 +1,8 @@
+services:
+  qdrant:
+    image: qdrant/qdrant
+    restart: unless-stopped
+    ports:
+      - "${PORT}:6333"
+    volumes:
+      - ./data:/qdrant/storage
