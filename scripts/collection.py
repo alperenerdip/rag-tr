@@ -10,7 +10,7 @@ client = QdrantClient(url=URL)
 
 def create_collection():
     if client.collection_exists(COLLECTION_NAME):
-        print(f"{COLLECTION_NAME} already exists")
+        print(f"{COLLECTION_NAME} zaten var!")
         return
         
     client.create_collection(
@@ -28,7 +28,7 @@ def create_collection():
         }
     )
     
-    print(f"{COLLECTION_NAME} has been created succesfully.")
+    print(f"{COLLECTION_NAME} başarılı bir şekilde oluşturuldu.")
     
 if __name__ == "__main__":
     create_collection()
