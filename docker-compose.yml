@@ -3,6 +3,13 @@ services:
     image: qdrant/qdrant
     restart: unless-stopped
     ports:
-      - "${PORT}:6333"
+      - "${Q_PORT}:6333"
     volumes:
       - ./data:/qdrant/storage
+  redis:
+    image: redis
+    restart: unless-stopped
+    ports:
+      - "${R_PORT}:6379"
+    volumes:
+      - ./redis_data:/data
