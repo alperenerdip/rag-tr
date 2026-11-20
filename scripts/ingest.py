@@ -3,7 +3,7 @@ import os
 import uuid
 from io import BytesIO
 from typing import Annotated
-from fastapi import APIRouter, File, UploadFile, HTTPException
+from fastapi import APIRouter, File, UploadFile, HTTPException, Form
 from qdrant_client import models
 from collection import client, create_collection
 from docling.document_converter import DocumentConverter, DocumentStream
@@ -14,7 +14,11 @@ router = APIRouter()
 COLLECTION_NAME = os.getenv("COLLECTION_NAME")
 
 @router.post("/ingest")
-def ingest(files: Annotated[list[UploadFile], File()]):
+def ingest(files: Annotated[list[UploadFile], File()], page_level: bool = Form()):
+    """
+    Uzun metin, makale, kitap gibi dosyalarda 'page_level=false' kullanılmalı. Ders konu anlatım dosyaları gibi her sayfanın Başlık + İçerik formatında olduğu
+    durumlarda ise 'page_level=true' kullanmak daha verimli olacaktır.
+    """
     assert len(files) <= 10, HTTPException(status_code=502, detail="Tek seferde en fazla 10 adet dosya yüklenebilir.")
     
     rejected = []
@@ -26,7 +30,7 @@ def ingest(files: Annotated[list[UploadFile], File()]):
         if (int(file.size / (1024*1024))) >= 10:
             rejected.append({"file_name": file.filename, "reason": "10MB ve üzeri dosya boyutu."})
         
-        elif (file_extension.lower()) not in (".pdf", ".docx", ".xlsx"):
+        elif (file_extension.lower()) not in (".pdf", ".docx", ".xlsx", ".pptx"):
             rejected.append({"file_name": file.filename, "reason": "Desteklenmeyen dosya türü."})
         
         else:
@@ -49,20 +53,25 @@ def ingest(files: Annotated[list[UploadFile], File()]):
             bytes = BytesIO(file.file.read())
             doc = DocumentStream(name=file.filename, stream=bytes)
             data = converter.convert(doc).document
-
-            texts = []
-            for i in range(data.num_pages()):
-                chunk = data.export_to_markdown(page_no=i+1)
-                texts.append(chunk)
-
-            tokens = list(mau.tokenizer_model.encode(texts))
             
+            texts = []
+            if page_level:
+                for i in range(data.num_pages()):
+                    chunk = data.export_to_markdown(page_no=i+1)
+                    texts.append(chunk)
+            
+            else:
+                chunks = list(mau.chunker.chunk(data))
+                for chunk in chunks:
+                    texts.append(mau.chunker.contextualize(chunk))
+                        
+            tokens = list(mau.tokenizer_model.encode(texts))
             file_name = os.path.splitext(file.filename)[0]
             chunk_path = f"./chunks/{file_name}.txt"
             
             with open(chunk_path, "w", encoding="utf-8") as f:
                 for idx, (text, token) in enumerate(zip(texts, tokens)):
-                    f.write(f"================== SAYFA {idx+1} TOKEN LEN {len(token)} ==================\n")
+                    f.write(f"================== CHUNK {idx+1} TOKEN LEN {len(token)} ==================\n")
                     f.write(f"{text}\n\n")
                         
             embeddings = list(mau.dense_model.embed(texts))
@@ -112,5 +121,5 @@ def ingest(files: Annotated[list[UploadFile], File()]):
         raise
         
     except Exception as e:
-        raise HTTPException(status_code=502, detail=e)
+        raise HTTPException(status_code=502, detail=f"Hata meydana geldi. {e}")
     

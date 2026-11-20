@@ -1,6 +1,8 @@
 import os
 import json
 import redis
+import mau
+import numpy as np
 from datetime import datetime
 from openai import OpenAI
 from dotenv import load_dotenv
@@ -53,97 +55,146 @@ tools = [
         },
     },
 ]
-
-def get_log(user_prompt, is_tool_used: bool, model_answer, model_tool_args, retrieves):
+        
+def create_log(user_name, session_id, user_prompt, retrieves, tool_retrieves, model_answer, model_tool_args, similar_prompts):
     time = datetime.now()
-    day, min = time.strftime("%Y-%m-%d"), time.strftime("%H_%M")
+    day, min = time.strftime("%Y-%m-%d"), time.strftime("%H:%M:%S")
 
     folder_path = f"../logs/{day}"
-    file_path = f"{folder_path}/{min}.jsonl"
+    file_path = f"{folder_path}/{session_id}.jsonl"
     os.makedirs("../logs", exist_ok=True)
     os.makedirs(folder_path, exist_ok=True)
    
-    keys_1 = ("user_prompt", "retrieves", "model_answer")
-    keys_2 = ("user_prompt", "first_retrieves", "arguments", "second_retrieves", "final_answer")
+    keys = ("created_at", "user_name", "user_prompt", "similar_prompts", "retrieves", "model_args", "tool_retrieves", "model_answer")
+    values = (min, user_name, user_prompt, similar_prompts, retrieves, model_tool_args, tool_retrieves, model_answer)
     
-    if is_tool_used is False:
-        values_1 = (user_prompt, retrieves, model_answer)
-        log = dict(zip(keys_1, values_1))
-        json_log = json.dumps(log, ensure_ascii=False, indent=2)
-        with open(file_path, "a", encoding="utf-8") as f:
-            f.write(f"{json_log}\n")
-        return
-    
-    values_2 = (user_prompt, retrieves[:2], model_tool_args, retrieves[-2:], model_answer)
-    log = dict(zip(keys_2, values_2))
+    log = dict(zip(keys, values))
     json_log = json.dumps(log, ensure_ascii=False, indent=2)
+    
     with open(file_path, "a", encoding="utf-8") as f:
         f.write(f"{json_log}\n")
-        
-def save_chat_history(chat_key, chat_history, last_message):
-    message = [{"role": "assistant", "content": last_message}]
-    text = chat_history + message
-    r.rpush(chat_key, *[json.dumps(m, ensure_ascii=False) for m in text])
-    r.expire(chat_key, 3600)
+
+def get_similar_prompts(prompt_history: list[str], last_prompt: str) -> str:
+    THRESHOLD = 0.84
+    emb_last_prompt = next(mau.dense_model.query_embed(last_prompt))
+    emb_prompt_history = list(mau.dense_model.query_embed(prompt_history))
+
+    np_last_prompt = np.array([emb_last_prompt])
+    np_prompt_history = np.array(emb_prompt_history)
     
-@router.post("/rag")
-def rag(body: Chat, bg_tasks: BackgroundTasks):
-    retrieves = retrieve(body.query)
-    query = f"### Kullanıcının sorusu: {body.query.prompt}\n### Veri tabanından dönen sonuçlar:\n{retrieves}"
+    logits = np_last_prompt @ np.transpose(np_prompt_history)
+        
+    similar_indexes = []
+    for idx, logit in enumerate(logits):
+        if (logit >= THRESHOLD).any():
+            similar_indexes.append(idx)
+    
+    if len(similar_indexes) > 0:
+        new_query_list = [prompt_history[i] for i in similar_indexes]
+        new_query_list.append(last_prompt)
+        return " ".join(new_query_list)
+    
+    return last_prompt
+
+def create_input(session_id: str, user_prompt: str) -> list:
+    chat_key = f"chat:{session_id}"
+    prompt_key = f"prompt:{session_id}"
+    
+    if r.exists(chat_key):
+        prompt_history = r.lrange(prompt_key, -20, -1) 
+        chat_history = [json.loads(m) for m in r.lrange(chat_key, -20, -1)]
+        similar_prompts = get_similar_prompts(prompt_history, user_prompt)
+        retrieves = retrieve(Query(prompt=similar_prompts))
+        query = f"### Kullanıcının sorusu: {user_prompt}\n### Kaynaktan gelen bilgiler: {retrieves}"
+        input_list = [{"role": "user", "content": query}]
+        merged_list = chat_history + input_list
+        return merged_list, retrieves, similar_prompts
+
+    retrieves = retrieve(Query(prompt=user_prompt))
+    query = f"### Kullanıcının sorusu: {user_prompt}\n### Kaynaktan gelen bilgiler: {retrieves}"
     input_list = [{"role": "user", "content": query}]
-    session_key = f"session:{body.session_id}"
-    chat_key = f"chat:{body.session_id}"
+    return input_list, retrieves, ""
+
+def save_turn(session_id: str, user_name: str, chat_list: list, prompt: str):
+    session_key = f"session:{session_id}"
+    chat_key = f"chat:{session_id}"
+    prompt_key = f"prompt:{session_id}"
     
     if not r.exists(session_key):
         time = datetime.now()
-        r.hset(session_key, mapping={"user_name": body.user_name, "created_at": str(time)})
+        r.hset(session_key, mapping={"user_name": user_name, "created_at": str(time)})
         r.expire(session_key, 3600)
+    
+    r.rpush(chat_key, *[json.dumps(text, ensure_ascii=False) for text in chat_list])
+    r.expire(chat_key, 3600)
         
-    if r.exists(chat_key):
-        chat_history = [json.loads(m) for m in r.lrange(chat_key, -20, -1)]
-        merged_list = chat_history + input_list
-    else:
-        merged_list = input_list
-        
+    r.rpush(prompt_key, prompt)
+    r.expire(prompt_key, 3600) # her appendde expire süresi artıyor. başka bir şekilde mi yapsam?
+    
+def load_history(session_id: str) -> list:
+    chat_key = f"chat:{session_id}"
+    if not r.exists(chat_key):
+        return []
+
+    history_arr = r.lrange(chat_key, -50, -1)
+    output = [json.loads(m) for m in history_arr]
+    return output
+    
+def model_call(input_list):
     try:
-        response1 = client.responses.parse(
+        first_response = client.responses.parse(
             model=model,
             tools=tools,
             instructions=instruction_1,
-            input=merged_list,
-            text_format=Response
+            input=input_list,
+            text_format=Response,
+            store=False
         )
-            
-        for tool_call in response1.output:
-            if tool_call.type == "message":
-                output = response1.output_parsed
-                bg_tasks.add_task(get_log, body.query.prompt, False, response1.output_parsed.answer, None, retrieves)
-                bg_tasks.add_task(save_chat_history, chat_key, input_list, output.answer)
-                return output
+        new_list = []
+        for item in first_response.output:
+            new_list.append(item)
+            if item.type == "function_call":
+                arg = json.loads(item.arguments)
+                call_id = item.call_id
+            else:
+                output = first_response.output_parsed
                 
-            if tool_call.type == "function_call":
-                args = json.loads(tool_call.arguments)
-                second_retrieves = retrieve(Query(**args))
-                tool_output = json.dumps(second_retrieves, ensure_ascii=False)
-                call_id = tool_call.call_id
-                break
-            
-        input = [{"type": "function_call_output", "call_id": call_id, "output": tool_output}]
-        response2 = client.responses.parse(
+        if output:
+            return output, [], ""
+                
+        tool_call = retrieve(Query(**arg))
+        tool_results = json.dumps(tool_call, ensure_ascii=False)
+        fco = [{"type": "function_call_output", "call_id": call_id, "output": tool_results}]
+        input_list += new_list + fco
+        
+        second_response = client.responses.parse(
             model=model,
-            previous_response_id=response1.id,
-            input=input,
             instructions=instruction_2,
-            text_format=Response
+            input=input_list,
+            text_format=Response,
+            store=False
         )
-
-        output = response2.output_parsed
         
-        total_retrieves = retrieves + second_retrieves
-        
-        bg_tasks.add_task(get_log, body.query.prompt, True, output.answer, args["prompt"], total_retrieves)
-        bg_tasks.add_task(save_chat_history, chat_key, input_list+input, output.answer)
-        return output
+        output = second_response.output_parsed
+        return output, tool_call, arg
     
     except Exception as e:
-        raise HTTPException(status_code=502, detail=f"Bir sorun var. {e}")
+        raise HTTPException(status_code=502, detail=f"Bir şeyler ters gitti. {e}")
+    
+@router.post("/rag")
+def rag(body: Chat, bg_task: BackgroundTasks):
+    try: 
+        input_list, retrieves, similar_prompts = create_input(body.session_id, body.query.prompt)
+        response, tool_retrieves, args = model_call(input_list)
+        chat_list = [{"role": "user", "content": body.query.prompt}]
+        chat_list.append({"role": "assistant", "content": response.answer})
+        save_turn(body.session_id, body.user_name, chat_list, body.query.prompt)
+        
+        bg_task.add_task(create_log, body.user_name, body.session_id, body.query.prompt, retrieves, tool_retrieves, response.answer, args, similar_prompts)
+        return response
+    
+    except HTTPException:
+        raise
+    
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=f"{e}")
