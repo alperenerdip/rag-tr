@@ -6,7 +6,7 @@ import numpy as np
 from datetime import datetime
 from openai import OpenAI
 from dotenv import load_dotenv
-from fastapi import APIRouter, HTTPException, BackgroundTasks
+from fastapi import APIRouter, HTTPException, BackgroundTasks, Depends
 from pydantic import BaseModel, Field
 from retrieve import retrieve
 from datetime import datetime
@@ -180,9 +180,18 @@ def model_call(input_list):
     
     except Exception as e:
         raise HTTPException(status_code=502, detail=f"Bir şeyler ters gitti. {e}")
+
+def check_rate_limit(body: Chat):
+    RATE_LIMIT = 5
+    rate = r.incr(body.user_name)
+    if rate > RATE_LIMIT:
+        ttl = r.ttl(body.user_name)
+        raise HTTPException(status_code=429, detail="Too many request", headers={"Retry-After": str(ttl+1)})
+    if rate == 1:
+        r.expire(body.user_name, 10*60)
     
 @router.post("/rag")
-def rag(body: Chat, bg_task: BackgroundTasks):
+def rag(body: Chat, bg_task: BackgroundTasks, _=Depends(check_rate_limit)):
     try: 
         input_list, retrieves, similar_prompts = create_input(body.session_id, body.query.prompt)
         response, tool_retrieves, args = model_call(input_list)
