@@ -133,7 +133,7 @@ def save_turn(session_id: str, user_name: str, chat_list: list, prompt: str):
     r.expire(chat_key, 3600, True)
         
     r.rpush(prompt_key, prompt)
-    r.expire(prompt_key, 3600, True)
+    r.expire(prompt_key, 3600, True) # nx yani Not eXists true yapıyoruz. yoksa expire veriyor. varsa ellemiyor.
     
 def model_call(input_list):
     try:
