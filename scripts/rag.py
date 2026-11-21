@@ -126,10 +126,10 @@ def save_turn(session_id: str, user_name: str, chat_list: list, prompt: str):
         r.expire(session_key, 3600)
     
     r.rpush(chat_key, *[json.dumps(text, ensure_ascii=False) for text in chat_list])
-    r.expire(chat_key, 3600)
+    r.expire(chat_key, 3600, True)
         
     r.rpush(prompt_key, prompt)
-    r.expire(prompt_key, 3600) # her appendde expire süresi artıyor. başka bir şekilde mi yapsam?
+    r.expire(prompt_key, 3600, True) # nx True -> TTL varsa ellemez, yoksa oluşturur. bu sayede her pushta TTL artmaz. Time-to-Live
     
 def load_history(session_id: str) -> list:
     chat_key = f"chat:{session_id}"

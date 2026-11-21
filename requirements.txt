@@ -6,3 +6,4 @@ python-multipart
 docling
 fastembed
 openai
+redis
