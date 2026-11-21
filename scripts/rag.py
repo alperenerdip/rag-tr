@@ -129,16 +129,7 @@ def save_turn(session_id: str, user_name: str, chat_list: list, prompt: str):
     r.expire(chat_key, 3600, True)
         
     r.rpush(prompt_key, prompt)
-    r.expire(prompt_key, 3600, True) # nx True -> TTL varsa ellemez, yoksa oluşturur. bu sayede her pushta TTL artmaz. Time-to-Live
-    
-def load_history(session_id: str) -> list:
-    chat_key = f"chat:{session_id}"
-    if not r.exists(chat_key):
-        return []
-
-    history_arr = r.lrange(chat_key, -50, -1)
-    output = [json.loads(m) for m in history_arr]
-    return output
+    r.expire(prompt_key, 3600, True)
     
 def model_call(input_list):
     try:
