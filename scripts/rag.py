@@ -19,7 +19,11 @@ r = redis.Redis(host="localhost", port=R_PORT, decode_responses=True)
 router = APIRouter()
 client = OpenAI(api_key=API_KEY)
 
-instruction_1 = "Sen RAG mimarisine bağlı bir ajansın. Görevin; kullanıcının sorusuna, vektör veri tabanından gelen bilgilere dayanarak yanıt vermek. 'retrieve' tool'unu sadece bağlam yetersiz ise kullan. Kullanıcının tam olarak sorusuna cevap olacak şekilde yanıt oluştur. Eksik veya fazlası değil."
+instruction_1 = """Sen RAG mimarisine bağlı bir ajansın. Görevin; kullanıcının sorusuna, vektör veri tabanından gelen bilgiler aracılığıyla yanıt vermek. 
+'retrieve' tool'unu sadece bağlam yetersiz ise kullan. Kullanıcının tam olarak sorusuna cevap olacak şekilde yanıt oluştur. 
+Eksik veya fazlası değil. 'retrieve' tool için arguments oluşturma adımları: 1. kullanıcının neyi öğrenmek istediğini anla. 2. gereksiz ve gürültü içeren kelimeler KULLANMADAN
+kısa ve net bir şekilde arguments oluştur. 3. oluşturduğun arguments LLM modeline gitmiyor bu yüzden cümle kurmana ve soru kipi, zamir, kullanıcı bilgisi vermene gerek yok.
+4. anahtar kelimelerin türkçesi ve ingilizcesini birlikte kullan. kaynakta her zaman kullanıcının yazdığı dilde geçmiyor olabilir"""
 instruction_2 = "'retrieve' tool'undan gelen bilgilere göre kullanıcının sorusuna net ve anlaşılabilir bir yanıt ver. Eğer bilgiler soruya yanıt vermen için yeterli değilse 'answer' alanında bunu kısaca açıkla."
 model = "gpt-6-luna"
 
@@ -139,7 +143,8 @@ def model_call(input_list):
             instructions=instruction_1,
             input=input_list,
             text_format=Response,
-            store=False
+            store=False,
+            truncation="auto"
         )
         new_list = []
         for item in first_response.output:
@@ -147,12 +152,14 @@ def model_call(input_list):
             if item.type == "function_call":
                 arg = json.loads(item.arguments)
                 call_id = item.call_id
-            else:
+            elif item.type == "message":
                 output = first_response.output_parsed
-                
-        if output:
-            return output, [], ""
-                
+                cached_tokens = first_response.usage.input_tokens_details.cached_tokens
+                input_tokens = first_response.usage.input_tokens
+                print(f"Toplam input token (geçmiş + şimdi): {input_tokens}")
+                print(f"Tool kullanılmadı. Cached tokens sayısı: {cached_tokens}")
+                return output, [], ""
+        
         tool_call = retrieve(Query(**arg))
         tool_results = json.dumps(tool_call, ensure_ascii=False)
         fco = [{"type": "function_call_output", "call_id": call_id, "output": tool_results}]
@@ -163,17 +170,22 @@ def model_call(input_list):
             instructions=instruction_2,
             input=input_list,
             text_format=Response,
-            store=False
+            store=False,
+            truncation="auto"
         )
         
         output = second_response.output_parsed
+        cached_tokens = second_response.usage.input_tokens_details.cached_tokens
+        input_tokens = second_response.usage.input_tokens
+        print(f"Toplam input token (geçmiş + şimdi): {input_tokens}")
+        print(f"Tool kullanıldı. Cached tokens sayısı: {cached_tokens}")
         return output, tool_call, arg
     
     except Exception as e:
         raise HTTPException(status_code=502, detail=f"Bir şeyler ters gitti. {e}")
 
 def check_rate_limit(body: Chat):
-    RATE_LIMIT = 5
+    RATE_LIMIT = 15
     rate = r.incr(body.user_name)
     if rate > RATE_LIMIT:
         ttl = r.ttl(body.user_name)
@@ -185,6 +197,9 @@ def check_rate_limit(body: Chat):
 def rag(body: Chat, bg_task: BackgroundTasks, _=Depends(check_rate_limit)):
     try: 
         input_list, retrieves, similar_prompts = generate_input(body.session_id, body.query.prompt)
+        with open("../logs/cache_test.txt", "a", encoding="utf-8") as f:
+            log = json.dumps(input_list, ensure_ascii=False, indent=2)
+            f.write(f"{log}\n")
         response, tool_retrieves, args = model_call(input_list)
         chat_list = [{"role": "user", "content": body.query.prompt}]
         chat_list.append({"role": "assistant", "content": response.answer})
