@@ -96,7 +96,7 @@ def get_similar_prompts(prompt_history: list[str], last_prompt: str) -> str:
     
     return last_prompt
 
-def create_input(session_id: str, user_prompt: str) -> list:
+def generate_input(session_id: str, user_prompt: str) -> list:
     chat_key = f"chat:{session_id}"
     prompt_key = f"prompt:{session_id}"
     
@@ -193,7 +193,7 @@ def check_rate_limit(body: Chat):
 @router.post("/rag")
 def rag(body: Chat, bg_task: BackgroundTasks, _=Depends(check_rate_limit)):
     try: 
-        input_list, retrieves, similar_prompts = create_input(body.session_id, body.query.prompt)
+        input_list, retrieves, similar_prompts = generate_input(body.session_id, body.query.prompt)
         response, tool_retrieves, args = model_call(input_list)
         chat_list = [{"role": "user", "content": body.query.prompt}]
         chat_list.append({"role": "assistant", "content": response.answer})
