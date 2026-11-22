@@ -7,3 +7,5 @@ docling
 fastembed
 openai
 redis
+httpx-sse
+rich

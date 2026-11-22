@@ -1,6 +1,7 @@
 import os
 import json
 import redis
+import logging
 import mau
 import numpy as np
 from datetime import datetime
@@ -137,7 +138,7 @@ def save_turn(session_id: str, user_name: str, chat_list: list, prompt: str):
     r.expire(prompt_key, 3600, True)
     
 def model_call(input_list):
-    arg, tool_result = "", []
+    arg, tool_call = "", []
     try:
         with client.responses.stream(
             model=model,
@@ -182,7 +183,7 @@ def model_call(input_list):
                             yield event.delta, "delta"
                             
         final_response = stream.get_final_response().output_parsed
-        yield final_response, "final", arg, tool_result
+        yield final_response, "final", arg, tool_call
                 
     except Exception:
         yield "Beklenmedik bir hata meydana geldi", "error"
@@ -198,10 +199,12 @@ def check_rate_limit(body: Chat):
     
 @router.post("/rag", response_class=EventSourceResponse)
 def rag(body: Chat, _=Depends(check_rate_limit)):
+    yield ServerSentEvent(comment="starting", event="status")
     
     try: 
         input_list, retrieves, similar_prompts = generate_input(body.session_id, body.query.prompt)
         model_response = model_call(input_list)
+        yield ServerSentEvent(comment="generating", event="status")
         for rs in model_response:
             if "delta" in rs:
                 event, _ = rs
@@ -209,19 +212,21 @@ def rag(body: Chat, _=Depends(check_rate_limit)):
             elif "final" in rs:
                 final_answer, _, arg, tool_retrieves = rs
                 yield ServerSentEvent(data=final_answer, event="final")
-                yield ServerSentEvent(raw_data="[DONE]", event="done")
             elif "error" in rs:
                 err, _ = rs
                 yield ServerSentEvent(raw_data=err, event="error")
-                        
-    except HTTPException:
-        raise
-    
-    except Exception as e:
-        raise HTTPException(status_code=502, detail=f"Ters giden bir şeyler var: {e}")
+            else:
+                yield ServerSentEvent(raw_data="[DONE]", event="done")
+                
+    except:
+        raise ServerSentEvent(data="Bir şeyler ters gitti", event="error")
     
     finally:
-        chat_list = [{"role": "user", "content": body.query.prompt}]
-        chat_list.append({"role": "assistant", "content": final_answer.answer})
-        save_turn(body.session_id, body.user_name, chat_list, body.query.prompt)
-        create_log(body.user_name, body.session_id, body.query.prompt, retrieves, tool_retrieves, final_answer.answer, arg, similar_prompts)
+        try:
+            chat_list = [{"role": "user", "content": body.query.prompt}]
+            chat_list.append({"role": "assistant", "content": final_answer.answer})
+            save_turn(body.session_id, body.user_name, chat_list, body.query.prompt)
+            create_log(body.user_name, body.session_id, body.query.prompt, retrieves, tool_retrieves, final_answer.answer, arg, similar_prompts)
+            
+        except Exception as e:
+            logging.exception(e)
