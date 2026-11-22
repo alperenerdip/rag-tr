@@ -6,7 +6,8 @@ import numpy as np
 from datetime import datetime
 from openai import OpenAI
 from dotenv import load_dotenv
-from fastapi import APIRouter, HTTPException, BackgroundTasks, Depends
+from fastapi import APIRouter, HTTPException, Depends
+from fastapi.sse import EventSourceResponse, ServerSentEvent
 from pydantic import BaseModel, Field
 from retrieve import retrieve
 from datetime import datetime
@@ -35,7 +36,7 @@ class Chat(BaseModel):
     user_name: str
     session_id: str
 
-class Response(BaseModel):
+class Answer(BaseModel):
     answer: str = Field(description="Kullanıcının sorusunun yanıtı")
     source: str | None = Field(description="Yanıtı vermene yardımcı olan kaynak adı. Cevabı verebilecek bilgiler gelmediyse 'None'")
     page_no: int | None = Field(description="Kaynağın sayfa numarası. Cevabı verebilecek bilgiler gelmediyse 'None'")
@@ -136,53 +137,55 @@ def save_turn(session_id: str, user_name: str, chat_list: list, prompt: str):
     r.expire(prompt_key, 3600, True)
     
 def model_call(input_list):
+    arg, tool_result = "", []
     try:
-        first_response = client.responses.parse(
+        with client.responses.stream(
             model=model,
             tools=tools,
             instructions=instruction_1,
             input=input_list,
-            text_format=Response,
+            text_format=Answer,
             store=False,
             truncation="auto"
-        )
-        new_list = []
-        for item in first_response.output:
-            new_list.append(item)
-            if item.type == "function_call":
-                arg = json.loads(item.arguments)
-                call_id = item.call_id
-            elif item.type == "message":
-                output = first_response.output_parsed
-                cached_tokens = first_response.usage.input_tokens_details.cached_tokens
-                input_tokens = first_response.usage.input_tokens
-                print(f"Toplam input token (geçmiş + şimdi): {input_tokens}")
-                print(f"Tool kullanılmadı. Cached tokens sayısı: {cached_tokens}")
-                return output, [], ""
-        
-        tool_call = retrieve(Query(**arg))
-        tool_results = json.dumps(tool_call, ensure_ascii=False)
-        fco = [{"type": "function_call_output", "call_id": call_id, "output": tool_results}]
-        input_list += new_list + fco
-        
-        second_response = client.responses.parse(
-            model=model,
-            instructions=instruction_2,
-            input=input_list,
-            text_format=Response,
-            store=False,
-            truncation="auto"
-        )
-        
-        output = second_response.output_parsed
-        cached_tokens = second_response.usage.input_tokens_details.cached_tokens
-        input_tokens = second_response.usage.input_tokens
-        print(f"Toplam input token (geçmiş + şimdi): {input_tokens}")
-        print(f"Tool kullanıldı. Cached tokens sayısı: {cached_tokens}")
-        return output, tool_call, arg
-    
-    except Exception as e:
-        raise HTTPException(status_code=502, detail=f"Bir şeyler ters gitti. {e}")
+        ) as stream:
+            new_list = [] 
+            for event in stream:
+                if event.type == "response.output_text.delta":
+                    tool_needed = False
+                    yield event.delta, "delta"
+                if event.type == "response.function_call_arguments.done":
+                    response = stream.get_final_response().output
+                    for item in response:
+                        new_list.append(item)
+                        if item.type == "function_call":
+                            tool_needed = True
+                            call_id = item.call_id
+                            arg = json.loads(item.arguments)
+                            tool_call = retrieve(Query(**arg))
+                            tool_result = json.dumps(tool_call, ensure_ascii=False)
+                            fco = [{"type": "function_call_output", "call_id": call_id, "output": tool_result}]
+                    input_list += new_list + fco
+                    
+        if tool_needed:
+            with client.responses.stream(
+                model=model,
+                instructions=instruction_2,
+                input=input_list,
+                text_format=Answer,
+                store=False,
+                truncation="auto"
+                ) as stream:
+                    for event in stream:
+                        if event.type == "response.output_text.delta":
+                            yield event.delta, "delta"
+                        elif event.type == "response.refusal.delta":
+                            yield event.delta, "delta"
+                            
+        final_response = stream.get_final_response().output_parsed
+        yield final_response, "final", arg, tool_result
+                
+    except Exception:
+        yield "Beklenmedik bir hata meydana geldi", "error"
 
 def check_rate_limit(body: Chat):
     RATE_LIMIT = 15
@@ -193,23 +196,32 @@ def check_rate_limit(body: Chat):
     if rate == 1:
         r.expire(body.user_name, 10*60)
     
-@router.post("/rag")
-def rag(body: Chat, bg_task: BackgroundTasks, _=Depends(check_rate_limit)):
+@router.post("/rag", response_class=EventSourceResponse)
+def rag(body: Chat, _=Depends(check_rate_limit)):
+    
     try: 
         input_list, retrieves, similar_prompts = generate_input(body.session_id, body.query.prompt)
-        with open("../logs/cache_test.txt", "a", encoding="utf-8") as f:
-            log = json.dumps(input_list, ensure_ascii=False, indent=2)
-            f.write(f"{log}\n")
-        response, tool_retrieves, args = model_call(input_list)
-        chat_list = [{"role": "user", "content": body.query.prompt}]
-        chat_list.append({"role": "assistant", "content": response.answer})
-        save_turn(body.session_id, body.user_name, chat_list, body.query.prompt)
-        
-        bg_task.add_task(create_log, body.user_name, body.session_id, body.query.prompt, retrieves, tool_retrieves, response.answer, args, similar_prompts)
-        return response
-    
+        model_response = model_call(input_list)
+        for rs in model_response:
+            if "delta" in rs:
+                event, _ = rs
+                yield ServerSentEvent(raw_data=event, event="token")
+            elif "final" in rs:
+                final_answer, _, arg, tool_retrieves = rs
+                yield ServerSentEvent(data=final_answer, event="final")
+                yield ServerSentEvent(raw_data="[DONE]", event="done")
+            elif "error" in rs:
+                err, _ = rs
+                yield ServerSentEvent(raw_data=err, event="error")
+                        
     except HTTPException:
         raise
     
     except Exception as e:
-        raise HTTPException(status_code=502, detail=f"{e}")
+        raise HTTPException(status_code=502, detail=f"Ters giden bir şeyler var: {e}")
+    
+    finally:
+        chat_list = [{"role": "user", "content": body.query.prompt}]
+        chat_list.append({"role": "assistant", "content": final_answer.answer})
+        save_turn(body.session_id, body.user_name, chat_list, body.query.prompt)
+        create_log(body.user_name, body.session_id, body.query.prompt, retrieves, tool_retrieves, final_answer.answer, arg, similar_prompts)
