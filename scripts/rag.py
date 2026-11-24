@@ -39,8 +39,7 @@ class Chat(BaseModel):
 
 class Answer(BaseModel):
     answer: str = Field(description="Kullanıcının sorusunun yanıtı")
-    source: str | None = Field(description="Yanıtı vermene yardımcı olan kaynak adı. Cevabı verebilecek bilgiler gelmediyse 'None'")
-    page_no: int | None = Field(description="Kaynağın sayfa numarası. Cevabı verebilecek bilgiler gelmediyse 'None'")
+    source_infos: str | None = Field(description="Yanıtı vermene yardımcı olan kaynak adları ve başlıkları. Başlık yok ise sayfa numarası. Örneğin: 'file_name.pdf, 3' veya 'file_name, 3.1 Baslık Adı' şeklinde oluştur. Cevabı verebilecek bilgiler gelmediyse 'None'")
 
 tools = [
     {
@@ -185,8 +184,8 @@ def model_call(input_list):
         final_response = stream.get_final_response().output_parsed
         yield final_response, "final", arg, tool_call
                 
-    except Exception:
-        yield "Beklenmedik bir hata meydana geldi", "error"
+    except Exception as e:
+        yield str(e), "error"
 
 def check_rate_limit(body: Chat):
     RATE_LIMIT = 15
@@ -199,12 +198,9 @@ def check_rate_limit(body: Chat):
     
 @router.post("/rag", response_class=EventSourceResponse)
 def rag(body: Chat, _=Depends(check_rate_limit)):
-    yield ServerSentEvent(comment="starting", event="status")
-    
     try: 
         input_list, retrieves, similar_prompts = generate_input(body.session_id, body.query.prompt)
         model_response = model_call(input_list)
-        yield ServerSentEvent(comment="generating", event="status")
         for rs in model_response:
             if "delta" in rs:
                 event, _ = rs
@@ -218,15 +214,16 @@ def rag(body: Chat, _=Depends(check_rate_limit)):
             else:
                 yield ServerSentEvent(raw_data="[DONE]", event="done")
                 
-    except:
-        raise ServerSentEvent(data="Bir şeyler ters gitti", event="error")
+    except Exception as e:
+        yield ServerSentEvent(raw_data=str(e), event="error")
     
     finally:
         try:
+            fans = final_answer.model_dump()
             chat_list = [{"role": "user", "content": body.query.prompt}]
             chat_list.append({"role": "assistant", "content": final_answer.answer})
             save_turn(body.session_id, body.user_name, chat_list, body.query.prompt)
-            create_log(body.user_name, body.session_id, body.query.prompt, retrieves, tool_retrieves, final_answer.answer, arg, similar_prompts)
+            create_log(body.user_name, body.session_id, body.query.prompt, retrieves, tool_retrieves, fans, arg, similar_prompts)
             
         except Exception as e:
             logging.exception(e)
