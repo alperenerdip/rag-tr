@@ -18,30 +18,29 @@ def retrieve(body: Query):
     query = collection.client.query_points(
         collection_name=collection.COLLECTION_NAME,
         prefetch=[
-            models.Prefetch(query=d_query, using="dense", limit=3),
-            models.Prefetch(query=s_query, using="sparse", limit=3)
+            models.Prefetch(query=d_query, using="dense", limit=4),
+            models.Prefetch(query=s_query, using="sparse", limit=4)
         ],
         query=models.FusionQuery(fusion=models.Fusion.RRF),
         with_payload=True,
         limit=3
     )
     
-    results = []
-    file_names = []
-    page_numbers = []
+    results, chunk_numbers, file_names, headings = [], [], [], []
     for p in query.points:
         results.append(p.payload["text"])
         file_names.append(p.payload["file_name"])
-        page_numbers.append(p.payload["page_no"])
-
+        chunk_numbers.append(p.payload["chunk_no"])
+        headings.append(p.payload["headings"])
+        
     new_scores = list(mau.reranker_model.rerank(query=body.prompt, documents=results))
     
-    output = list(zip(results, new_scores, file_names, page_numbers))
+    output = list(zip(results, new_scores, file_names, chunk_numbers))
     output.sort(key=lambda x: x[1], reverse=True)
 
     results = tuple(output)[:2]
     
-    keys = ("text", "score", "source", "page_no")
+    keys = ("text", "score", "source", "chunk_no", "headings")
     final_results = []
     for tupl in results:
         final_results.append(dict(zip(keys, tupl)))
