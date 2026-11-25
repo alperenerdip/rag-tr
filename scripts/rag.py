@@ -148,7 +148,11 @@ def model_call(input_list):
         ) as stream:
             new_list = [] 
             for event in stream:
-                if event.type == "response.output_text.delta":
+                if event.type == "response.refusal.delta":
+                    yield event.delta, "error"
+                elif event.type == "error":
+                    raise RuntimeError(event.message)
+                elif event.type == "response.output_text.delta":
                     tool_needed = False
                     yield event.delta, "delta"
                 if event.type == "response.function_call_arguments.done":
@@ -177,9 +181,11 @@ def model_call(input_list):
                         if event.type == "response.output_text.delta":
                             yield event.delta, "delta"
                         elif event.type == "response.refusal.delta":
-                            yield event.delta, "delta"
+                            yield event.delta, "error"
+                        elif event.type == "error":
+                            raise RuntimeError(event.message)
                             
-        final_response = stream.get_final_response().output_parsed
+        final_response = stream.get_final_response()
         yield final_response, "final", arg, tool_call
                 
     except Exception as e:
@@ -206,7 +212,8 @@ def rag(body: Chat, _=Depends(check_rate_limit)):
                 event, _ = rs
                 yield ServerSentEvent(raw_data=event, event="token")
             elif "final" in rs:
-                final_answer, _, arg, tool_retrieves = rs
+                final_response, _, arg, tool_retrieves = rs
+                final_answer = final_response.output_parsed
                 yield ServerSentEvent(data=final_answer, event="final")
             elif "error" in rs:
                 err, _ = rs
