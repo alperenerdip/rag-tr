@@ -2,8 +2,6 @@ import os
 import json
 import redis
 import logging
-import mau
-import numpy as np
 from datetime import datetime
 from openai import OpenAI
 from dotenv import load_dotenv
@@ -12,6 +10,7 @@ from fastapi.sse import EventSourceResponse, ServerSentEvent
 from pydantic import BaseModel, Field
 from retrieve import retrieve
 from datetime import datetime
+from intent import get_intent
 load_dotenv()
 
 API_KEY = os.getenv("OPENAI_API_KEY")
@@ -61,7 +60,7 @@ tools = [
     },
 ]
         
-def create_log(user_name, session_id, user_prompt, retrieves, tool_retrieves, model_answer, model_tool_args, similar_prompts):
+def create_log(user_name, session_id, user_prompt, retrieves, tool_retrieves, model_answer, model_tool_args, prompt_type, merged_prompt):
     time = datetime.now()
     day, min = time.strftime("%Y-%m-%d"), time.strftime("%H:%M:%S")
 
@@ -70,8 +69,8 @@ def create_log(user_name, session_id, user_prompt, retrieves, tool_retrieves, mo
     os.makedirs("../logs", exist_ok=True)
     os.makedirs(folder_path, exist_ok=True)
    
-    keys = ("created_at", "user_name", "user_prompt", "similar_prompts", "retrieves", "model_args", "tool_retrieves", "model_answer")
-    values = (min, user_name, user_prompt, similar_prompts, retrieves, model_tool_args, tool_retrieves, model_answer)
+    keys = ("created_at", "user_name", "user_prompt", "prompt_type", "merged_prompt", "retrieves", "model_args", "tool_retrieves", "model_answer")
+    values = (min, user_name, user_prompt, prompt_type, merged_prompt, retrieves, model_tool_args, tool_retrieves, model_answer)
     
     log = dict(zip(keys, values))
     json_log = json.dumps(log, ensure_ascii=False, indent=2)
@@ -79,48 +78,46 @@ def create_log(user_name, session_id, user_prompt, retrieves, tool_retrieves, mo
     with open(file_path, "a", encoding="utf-8") as f:
         f.write(f"{json_log}\n")
 
-def get_similar_prompts(prompt_history: list[str], last_prompt: str) -> str:
-    THRESHOLD = 0.84
-    emb_last_prompt = next(mau.dense_model.query_embed(last_prompt))
-    emb_prompt_history = list(mau.dense_model.query_embed(prompt_history))
+def generate_input_list(user_prompt, prompt_key):
+    prompt_type = get_intent(user_prompt)
 
-    np_last_prompt = np.array([emb_last_prompt])
-    np_prompt_history = np.array(emb_prompt_history)
-    
-    logits = np_last_prompt @ np.transpose(np_prompt_history)
+    match prompt_type:
+        case "casual":
+            input_list = [{"role": "user", "content": user_prompt}]
+            return input_list, "casual", [], ""
         
-    similar_indexes = []
-    for idx, logit in enumerate(logits):
-        if (logit >= THRESHOLD).any():
-            similar_indexes.append(idx)
-    
-    if len(similar_indexes) > 0:
-        new_query_list = [prompt_history[i] for i in similar_indexes]
-        new_query_list.append(last_prompt)
-        return " ".join(new_query_list)
-    
-    return last_prompt
-
-def generate_input(session_id: str, user_prompt: str) -> list:
+        case "new_topic":
+            retrieves = retrieve(Query(prompt=user_prompt))
+            query = f"### Kullanıcının sorusu: {user_prompt}\n### Kaynaktan gelen bilgiler: {retrieves}"
+            input_list = [{"role": "user", "content": query}]
+            return input_list, "new_topic", retrieves, ""
+        
+        case "followup":
+            history = r.lrange(prompt_key, 0, -1)
+            topic_list = []
+            for t in history:
+                text = json.loads(t)
+                if "new_topic" in text:
+                    topic_list.append(text.get("new_topic"))
+                    
+            last_topic = topic_list[-1]
+            new_prompt = last_topic + " " + user_prompt
+            retrieves = retrieve(Query(prompt=new_prompt))
+            query = f"### Kullanıcının sorusu: {user_prompt}\n### Kaynaktan gelen bilgiler: {retrieves}"
+            input_list = [{"role": "user", "content": query}]
+            return input_list, "followup", retrieves, new_prompt
+                
+def final_input(session_id: str, input_list: list):
     chat_key = f"chat:{session_id}"
-    prompt_key = f"prompt:{session_id}"
     
     if r.exists(chat_key):
-        prompt_history = r.lrange(prompt_key, -20, -1) 
-        chat_history = [json.loads(m) for m in r.lrange(chat_key, -20, -1)]
-        similar_prompts = get_similar_prompts(prompt_history, user_prompt)
-        retrieves = retrieve(Query(prompt=similar_prompts))
-        query = f"### Kullanıcının sorusu: {user_prompt}\n### Kaynaktan gelen bilgiler: {retrieves}"
-        input_list = [{"role": "user", "content": query}]
+        chat_history = [json.loads(m) for m in r.lrange(chat_key, 0, -1)]
         merged_list = chat_history + input_list
-        return merged_list, retrieves, similar_prompts
+        return merged_list
+    
+    return input_list
 
-    retrieves = retrieve(Query(prompt=user_prompt))
-    query = f"### Kullanıcının sorusu: {user_prompt}\n### Kaynaktan gelen bilgiler: {retrieves}"
-    input_list = [{"role": "user", "content": query}]
-    return input_list, retrieves, ""
-
-def save_turn(session_id: str, user_name: str, chat_list: list, prompt: str):
+def save_turn(session_id: str, user_name: str, chat_list: list, prompt: str, prompt_type: str):
     session_key = f"session:{session_id}"
     chat_key = f"chat:{session_id}"
     prompt_key = f"prompt:{session_id}"
@@ -132,8 +129,9 @@ def save_turn(session_id: str, user_name: str, chat_list: list, prompt: str):
     
     r.rpush(chat_key, *[json.dumps(text, ensure_ascii=False) for text in chat_list])
     r.expire(chat_key, 3600, True)
-        
-    r.rpush(prompt_key, prompt)
+    
+    prompt_n_type = json.dumps({prompt_type: prompt}, ensure_ascii=False)
+    r.rpush(prompt_key, prompt_n_type)
     r.expire(prompt_key, 3600, True)
     
 def model_call(input_list):
@@ -198,9 +196,11 @@ def check_rate_limit(body: Chat):
     
 @router.post("/rag", response_class=EventSourceResponse)
 def rag(body: Chat, _=Depends(check_rate_limit)):
-    try: 
-        input_list, retrieves, similar_prompts = generate_input(body.session_id, body.query.prompt)
-        model_response = model_call(input_list)
+    prompt_key = f"prompt:{body.session_id}"
+    try:
+        input_list, prompt_type, retrieves, merged_prompt = generate_input_list(body.query.prompt, prompt_key)
+        input = final_input(body.session_id, input_list)
+        model_response = model_call(input)
         for rs in model_response:
             if "delta" in rs:
                 event, _ = rs
@@ -222,8 +222,8 @@ def rag(body: Chat, _=Depends(check_rate_limit)):
             fans = final_answer.model_dump()
             chat_list = [{"role": "user", "content": body.query.prompt}]
             chat_list.append({"role": "assistant", "content": final_answer.answer})
-            save_turn(body.session_id, body.user_name, chat_list, body.query.prompt)
-            create_log(body.user_name, body.session_id, body.query.prompt, retrieves, tool_retrieves, fans, arg, similar_prompts)
+            save_turn(body.session_id, body.user_name, chat_list, body.query.prompt, prompt_type)
+            create_log(body.user_name, body.session_id, body.query.prompt, retrieves, tool_retrieves, fans, arg, prompt_type, merged_prompt)
             
         except Exception as e:
             logging.exception(e)
