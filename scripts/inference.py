@@ -38,7 +38,10 @@ def req(body):
                             s = source
                         except:
                             continue
-                        
+                    
+                    if sse.event == "error":
+                        print(sse.data, end="")
+                    
 def inference():
     session_id = str(random.randint(10**(5-1), 10**5 - 1))
     user_name = input("Kullanıcı adı: ")
