@@ -218,8 +218,8 @@ def rag(body: Chat, _=Depends(check_rate_limit)):
             elif "error" in rs:
                 err, _ = rs
                 yield ServerSentEvent(raw_data=err, event="error")
-            else:
-                yield ServerSentEvent(raw_data="[DONE]", event="done")
+            
+        yield ServerSentEvent(raw_data="[DONE]", event="done")
                 
     except Exception as e:
         yield ServerSentEvent(raw_data=str(e), event="error")

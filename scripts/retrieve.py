@@ -35,7 +35,7 @@ def retrieve(body: Query):
         
     new_scores = list(mau.reranker_model.rerank(query=body.prompt, documents=results))
     
-    output = list(zip(results, new_scores, file_names, chunk_numbers))
+    output = list(zip(results, new_scores, file_names, chunk_numbers, headings)) # headings nerde kanka
     output.sort(key=lambda x: x[1], reverse=True)
 
     results = tuple(output)[:2]
