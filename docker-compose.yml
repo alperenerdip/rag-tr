@@ -5,7 +5,7 @@ services:
     ports:
       - "${Q_PORT}:6333"
     volumes:
-      - ./data:/qdrant/storage
+      - ./qdrant_data:/qdrant/storage
   redis:
     image: redis
     restart: unless-stopped

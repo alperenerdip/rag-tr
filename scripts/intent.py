@@ -1,9 +1,9 @@
 import os
 from uuid import uuid4
-from mau import dense_model
+from scripts.mau import dense_model
 from dotenv import load_dotenv
 from qdrant_client import QdrantClient, models
-from intent_data import casual, followup, new_topic
+from datas.intent_data import casual, followup, new_topic
 load_dotenv()
 
 URL = os.getenv("URL")
@@ -80,3 +80,6 @@ def get_intent(prompt: str) -> str:
     out = query[0].payload["type"]
     
     return out
+
+if __name__ == "__main__":
+    ingest_intent()

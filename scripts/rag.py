@@ -8,9 +8,9 @@ from dotenv import load_dotenv
 from fastapi import APIRouter, HTTPException, Depends
 from fastapi.sse import EventSourceResponse, ServerSentEvent
 from pydantic import BaseModel, Field
-from retrieve import retrieve
+from scripts.retrieval import retrieve
 from datetime import datetime
-from intent import get_intent
+from scripts.intent import get_intent
 load_dotenv()
 
 API_KEY = os.getenv("OPENAI_API_KEY")
@@ -64,9 +64,9 @@ def create_log(user_name, session_id, user_prompt, retrieves, tool_retrieves, mo
     time = datetime.now()
     day, min = time.strftime("%Y-%m-%d"), time.strftime("%H:%M:%S")
 
-    folder_path = f"../logs/{day}"
+    folder_path = f"logs/{day}"
     file_path = f"{folder_path}/{session_id}.jsonl"
-    os.makedirs("../logs", exist_ok=True)
+    os.makedirs("/logs", exist_ok=True)
     os.makedirs(folder_path, exist_ok=True)
    
     keys = ("created_at", "user_name", "user_prompt", "prompt_type", "merged_prompt", "retrieves", "model_args", "tool_retrieves", "model_answer")
@@ -80,7 +80,11 @@ def create_log(user_name, session_id, user_prompt, retrieves, tool_retrieves, mo
 
 def generate_input_list(user_prompt, prompt_key):
     prompt_type = get_intent(user_prompt)
-
+    print(f"USER PROMPT: {user_prompt}\nINTENT: {prompt_type}")
+    
+    if not r.exists(prompt_key):
+        prompt_type = "new_topic"
+        
     match prompt_type:
         case "casual":
             input_list = [{"role": "user", "content": user_prompt}]

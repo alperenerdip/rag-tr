@@ -1,11 +1,11 @@
-import mau
 import os
 import uuid
+import scripts.mau as mau
 from io import BytesIO
 from typing import Annotated
 from fastapi import APIRouter, File, UploadFile, HTTPException, Form
 from qdrant_client import models
-from collection import client, create_collection
+from scripts.collection import client, create_collection
 from docling.document_converter import DocumentConverter, DocumentStream
 from dotenv import load_dotenv
 load_dotenv()
@@ -70,7 +70,7 @@ def ingest(files: Annotated[list[UploadFile], File()], page_level: bool = Form()
                         
             tokens = list(mau.tokenizer_model.encode(texts))
             file_name = os.path.splitext(file.filename)[0]
-            chunk_path = f"./chunks/{file_name}.txt"
+            chunk_path = f"scripts/chunks/{file_name}.txt"
             
             with open(chunk_path, "w", encoding="utf-8") as f:
                 for idx, (text, token) in enumerate(zip(texts, tokens)):

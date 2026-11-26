@@ -1,12 +1,10 @@
 from fastapi import FastAPI
-import ingest
-import retrieve
-import rag
-import test
+import scripts.ingest as ingest
+import scripts.retrieval as retrieval
+import scripts.rag as rag
 
 app = FastAPI()
 
 app.include_router(ingest.router)
-app.include_router(retrieve.router)
+app.include_router(retrieval.router)
 app.include_router(rag.router)
-app.include_router(test.router)

@@ -9,3 +9,4 @@ openai
 redis
 httpx-sse
 rich
+transformers

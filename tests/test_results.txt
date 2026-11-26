@@ -1,0 +1,4 @@
+========== TEST RESULTS - TOPLAM 45 ÖRNEK ==========
+Recall@3: %87.69
+Precision@3: %42.22
+F1: %57.0

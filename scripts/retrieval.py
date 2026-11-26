@@ -1,8 +1,8 @@
 from fastapi import APIRouter
 from pydantic import BaseModel
 from qdrant_client import models
-import mau
-import collection
+import scripts.mau as mau
+import scripts.collection as collection
 
 router = APIRouter()
 
@@ -38,7 +38,7 @@ def retrieve(body: Query):
     output = list(zip(results, new_scores, file_names, chunk_numbers, headings)) # headings nerde kanka
     output.sort(key=lambda x: x[1], reverse=True)
 
-    results = tuple(output)[:2]
+    results = tuple(output)
     
     keys = ("text", "score", "source", "chunk_no", "headings")
     final_results = []

@@ -3,8 +3,8 @@
 .vscode
 __pycache__/
 logs
-data
+qdrant_data
+redis_data
 chunks
-test.py
 x.py
 todo.txt
