@@ -26,21 +26,21 @@ def retrieve(body: Query):
         limit=3
     )
     
-    results, chunk_numbers, file_names, headings = [], [], [], []
+    results, chunk_numbers, file_names, parent_ids = [], [], [], [] # burası saçmalıktan ibaret
     for p in query.points:
         results.append(p.payload["text"])
         file_names.append(p.payload["file_name"])
         chunk_numbers.append(p.payload["chunk_no"])
-        headings.append(p.payload["headings"])
+        parent_ids.append(p.payload["parent_id"])
         
     new_scores = list(mau.reranker_model.rerank(query=body.prompt, documents=results))
     
-    output = list(zip(results, new_scores, file_names, chunk_numbers, headings)) # headings nerde kanka
+    output = list(zip(results, new_scores, file_names, chunk_numbers, parent_ids))
     output.sort(key=lambda x: x[1], reverse=True)
 
     results = tuple(output)
     
-    keys = ("text", "score", "source", "chunk_no", "headings")
+    keys = ("text", "score", "source", "chunk_no", "parent_id")
     final_results = []
     for tupl in results:
         final_results.append(dict(zip(keys, tupl)))

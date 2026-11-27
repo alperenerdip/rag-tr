@@ -1,9 +1,10 @@
-from docling.chunking import HybridChunker
+from docling.chunking import HybridChunker, HierarchicalChunker
 from docling_core.transforms.chunker.tokenizer.huggingface import HuggingFaceTokenizer
 from transformers import AutoTokenizer
 from fastembed import TextEmbedding, SparseTextEmbedding
 from fastembed.rerank.cross_encoder import TextCrossEncoder
 from fastembed.common.model_description import PoolingType, ModelSource
+import semchunk
 
 DENSE_MODEL_ID = "intfloat/multilingual-e5-small"
 SPARSE_MODEL_ID = "Qdrant/bm25"
@@ -23,5 +24,9 @@ dense_model = TextEmbedding(DENSE_MODEL_ID)
 sparse_model = SparseTextEmbedding(SPARSE_MODEL_ID)
 reranker_model = TextCrossEncoder(RERANKER_MODEL_ID)
 
-tokenizer = HuggingFaceTokenizer(tokenizer=tokenizer_model, max_tokens=512)
+tokenizer = HuggingFaceTokenizer(tokenizer=tokenizer_model, max_tokens=1024)
 chunker = HybridChunker(tokenizer=tokenizer)
+
+
+child_tokenizer = HuggingFaceTokenizer(tokenizer=tokenizer_model, max_tokens=316)
+child_chunker = semchunk.semchunk

@@ -60,7 +60,7 @@ tools = [
     },
 ]
         
-def create_log(user_name, session_id, user_prompt, retrieves, tool_retrieves, model_answer, model_tool_args, prompt_type, merged_prompt):
+def create_log(user_name, session_id, user_prompt, retrieves, tool_retrieves, model_answer, model_tool_args, prompt_type, merged_prompt, input_tokens, output_tokens):
     time = datetime.now()
     day, min = time.strftime("%Y-%m-%d"), time.strftime("%H:%M:%S")
 
@@ -69,8 +69,8 @@ def create_log(user_name, session_id, user_prompt, retrieves, tool_retrieves, mo
     os.makedirs("/logs", exist_ok=True)
     os.makedirs(folder_path, exist_ok=True)
    
-    keys = ("created_at", "user_name", "user_prompt", "prompt_type", "merged_prompt", "retrieves", "model_args", "tool_retrieves", "model_answer")
-    values = (min, user_name, user_prompt, prompt_type, merged_prompt, retrieves, model_tool_args, tool_retrieves, model_answer)
+    keys = ("created_at", "user_name", "user_prompt", "prompt_type", "merged_prompt", "input_tokens", "output_tokens", "retrieves", "model_args", "tool_retrieves", "model_answer")
+    values = (min, user_name, user_prompt, prompt_type, merged_prompt, input_tokens, output_tokens, retrieves, model_tool_args, tool_retrieves, model_answer)
     
     log = dict(zip(keys, values))
     json_log = json.dumps(log, ensure_ascii=False, indent=2)
@@ -78,7 +78,13 @@ def create_log(user_name, session_id, user_prompt, retrieves, tool_retrieves, mo
     with open(file_path, "a", encoding="utf-8") as f:
         f.write(f"{json_log}\n")
 
-def generate_input_list(user_prompt, prompt_key):
+def get_parent(retrieves: list):
+    parent_ids = set([ret.get("parent_id") for ret in retrieves])
+    parent_chunks = [r.hgetall(id) for id in parent_ids]
+    
+    return parent_chunks
+    
+def query_routing(user_prompt, prompt_key):
     prompt_type = get_intent(user_prompt)
     print(f"USER PROMPT: {user_prompt}\nINTENT: {prompt_type}")
     
@@ -92,9 +98,10 @@ def generate_input_list(user_prompt, prompt_key):
         
         case "new_topic":
             retrieves = retrieve(Query(prompt=user_prompt))
-            query = f"### Kullanıcının sorusu: {user_prompt}\n### Kaynaktan gelen bilgiler: {retrieves}"
+            parent_retrieves = get_parent(retrieves)
+            query = f"### Kullanıcının sorusu: {user_prompt}\n### Kaynaktan gelen bilgiler: {parent_retrieves}"
             input_list = [{"role": "user", "content": query}]
-            return input_list, "new_topic", retrieves, ""
+            return input_list, "new_topic", parent_retrieves, ""
         
         case "followup":
             history = r.lrange(prompt_key, 0, -1)
@@ -107,9 +114,10 @@ def generate_input_list(user_prompt, prompt_key):
             last_topic = topic_list[-1]
             new_prompt = last_topic + " " + user_prompt
             retrieves = retrieve(Query(prompt=new_prompt))
-            query = f"### Kullanıcının sorusu: {user_prompt}\n### Kaynaktan gelen bilgiler: {retrieves}"
+            parent_retrieves = get_parent(retrieves)
+            query = f"### Kullanıcının sorusu: {user_prompt}\n### Kaynaktan gelen bilgiler: {parent_retrieves}"
             input_list = [{"role": "user", "content": query}]
-            return input_list, "followup", retrieves, new_prompt
+            return input_list, "followup", parent_retrieves, new_prompt
                 
 def final_input(session_id: str, input_list: list):
     chat_key = f"chat:{session_id}"
@@ -167,7 +175,7 @@ def model_call(input_list):
                             tool_needed = True
                             call_id = item.call_id
                             arg = json.loads(item.arguments)
-                            tool_call = retrieve(Query(**arg))
+                            tool_call = get_parent(retrieve(Query(**arg)))
                             tool_result = json.dumps(tool_call, ensure_ascii=False)
                             fco = [{"type": "function_call_output", "call_id": call_id, "output": tool_result}]
                     input_list += new_list + fco
@@ -208,7 +216,7 @@ def check_rate_limit(body: Chat):
 def rag(body: Chat, _=Depends(check_rate_limit)):
     prompt_key = f"prompt:{body.session_id}"
     try:
-        input_list, prompt_type, retrieves, merged_prompt = generate_input_list(body.query.prompt, prompt_key)
+        input_list, prompt_type, retrieves, merged_prompt = query_routing(body.query.prompt, prompt_key)
         input = final_input(body.session_id, input_list)
         model_response = model_call(input)
         for rs in model_response:
@@ -230,11 +238,13 @@ def rag(body: Chat, _=Depends(check_rate_limit)):
     
     finally:
         try:
+            input_tokens = final_response.usage.input_tokens
+            output_tokens = final_response.usage.output_tokens
             fans = final_answer.model_dump()
             chat_list = [{"role": "user", "content": body.query.prompt}]
             chat_list.append({"role": "assistant", "content": final_answer.answer})
             save_turn(body.session_id, body.user_name, chat_list, body.query.prompt, prompt_type)
-            create_log(body.user_name, body.session_id, body.query.prompt, retrieves, tool_retrieves, fans, arg, prompt_type, merged_prompt)
+            create_log(body.user_name, body.session_id, body.query.prompt, retrieves, tool_retrieves, fans, arg, prompt_type, merged_prompt, input_tokens, output_tokens)
             
         except Exception as e:
             logging.exception(e)
