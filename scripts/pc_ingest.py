@@ -6,7 +6,7 @@ import redis
 import scripts.mau as mau
 from io import BytesIO
 from typing import Annotated
-from fastapi import APIRouter, File, UploadFile, HTTPException, Form
+from fastapi import APIRouter, File, UploadFile, HTTPException
 from qdrant_client import models
 from scripts.collection import client, create_collection
 from docling.document_converter import DocumentConverter, DocumentStream
@@ -19,11 +19,7 @@ R_PORT = os.getenv("R_PORT")
 r = redis.Redis(host="localhost", port=R_PORT, decode_responses=True)
 
 @router.post("/pc-ingest")
-def ingest(files: Annotated[list[UploadFile], File()], page_level: bool = Form()):
-    """
-    Uzun metin, makale, kitap gibi dosyalarda 'page_level=false' kullanılmalı. Ders konu anlatım dosyaları gibi her sayfanın başlık + içerik formatında olduğu
-    durumlarda ise 'page_level=true' kullanmak daha verimli olacaktır.
-    """
+def ingest(files: Annotated[list[UploadFile], File()]):
     assert len(files) <= 10, HTTPException(status_code=502, detail="Tek seferde en fazla 10 adet dosya yüklenebilir.")
     
     rejected = []
@@ -59,24 +55,19 @@ def ingest(files: Annotated[list[UploadFile], File()], page_level: bool = Form()
             doc = DocumentStream(name=file.filename, stream=bytes)
             data = converter.convert(doc).document
             
-            parents = []
-            if page_level:
-                for i in range(data.num_pages()):
-                    chunk = data.export_to_markdown(page_no=i+1)
-                    parents.append((chunk, str(uuid.uuid4()), "", i+1))
-                    
-            else:
-                chunks = list(mau.chunker.chunk(data))
-                for i, chunk in enumerate(chunks):
-                    text = mau.chunker.contextualize(chunk)
-                    parents.append((text, str(uuid.uuid4()), chunk.meta.headings, i+1))
+            parents = []                  
+            chunks = list(mau.chunker.chunk(data))
+            for i, chunk in enumerate(chunks):
+                text = mau.chunker.contextualize(chunk)
+                namespace = file.filename + str(i+1)
+                uid = str(uuid.uuid3(uuid.NAMESPACE_DNS, namespace))
+                parents.append((text, str(uid), chunk.meta.headings, i+1))
             
             children = []
             for t in parents:
                 text, id, headings, chunk_no = t
                 head = " | ".join(headings)
                 r.hset(id, mapping={"text": text, "headings": head, "chunk_no": chunk_no, "source": file.filename})
-                r.expire(id, 3600)
                 chunker = mau.child_chunker.chunkerify(mau.tokenizer_model, 316)
                 child_chunks = chunker(text)
                 for c in child_chunks:

@@ -8,3 +8,9 @@ Recall@2.53: %88.75
 Precision@2.53: %52.78
 F1@2.53: %63.1
 
+========== TEST RESULTS (parent-child kapsamlı test) - 396/396 ÖRNEK ==========
+Ortalama k (tekil parent): 2.64
+Recall: %94.95
+Precision: %40.82
+F1 (macro): %55.77
+

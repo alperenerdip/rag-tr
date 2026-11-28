@@ -18,12 +18,12 @@ def retrieve(body: Query):
     query = collection.client.query_points(
         collection_name=collection.COLLECTION_NAME,
         prefetch=[
-            models.Prefetch(query=d_query, using="dense", limit=4),
-            models.Prefetch(query=s_query, using="sparse", limit=4)
+            models.Prefetch(query=d_query, using="dense", limit=10),
+            models.Prefetch(query=s_query, using="sparse", limit=10)
         ],
         query=models.FusionQuery(fusion=models.Fusion.RRF),
         with_payload=True,
-        limit=3
+        limit=7
     )
     
     results, chunk_numbers, file_names, parent_ids = [], [], [], [] # burası saçmalıktan ibaret
@@ -38,7 +38,7 @@ def retrieve(body: Query):
     output = list(zip(results, new_scores, file_names, chunk_numbers, parent_ids))
     output.sort(key=lambda x: x[1], reverse=True)
 
-    results = tuple(output)
+    results = tuple(output)[:3]
     
     keys = ("text", "score", "source", "chunk_no", "parent_id")
     final_results = []

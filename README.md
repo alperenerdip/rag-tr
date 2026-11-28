@@ -148,8 +148,8 @@ Kullanılan model `scripts/rag.py` dosyasındaki `model` değişkeninden ayarlan
 ## Testler
 
 Sağlık Bakanlığının yayınlamış olduğu 3 farklı PDF dosyası üzerinden yapıldı ([sonuçlar](rag-tr/tests/test_results.txt)):
-1. [Radyoloji Hizmetleri Yönetmeliği](https://www.mevzuat.gov.tr/MevzuatMetin/yonetmelik/7.5.39497.pdf)
+1. [Anayasa Mahkemesi İçtüzüğü](https://www.mevzuat.gov.tr/MevzuatMetin/17.5.1.pdf)
 2. [Organ Nakli Hizmetleri Yönetmeliği](https://www.mevzuat.gov.tr/MevzuatMetin/yonetmelik/7.5.39872.pdf)
 3. [Sağlık Hizmetleri Temel Kanunu](https://www.mevzuat.gov.tr/MevzuatMetin/1.5.3359.pdf)
 
-> Örnek veri seti hazırlığı `claude-opus-5.5` ile yapıldı.
+> Regresyon veri seti `claude-opus-5.5` ile oluşturuldu.
