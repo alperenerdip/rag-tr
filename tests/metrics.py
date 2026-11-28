@@ -1,7 +1,7 @@
-import json
 import os
 from datas.test_data import test_X, test_y
 from scripts.retrieval import retrieve, Query
+from tqdm import tqdm
 
 def validate(X_data, y_data):
     assert len(X_data) == len(y_data), f"Uzunluk farkı: X={len(X_data)}, y={len(y_data)}"
@@ -18,9 +18,9 @@ def metrics(X_data: list, y_data: list):
     validate(X_data, y_data)
     n = len(X_data)
     total_k = recalls = precisions = f1s = 0
-    details, errors = [], []
+    errors = []
 
-    for i, (X, y) in enumerate(zip(X_data, y_data)):
+    for i, (X, y) in tqdm(enumerate(zip(X_data, y_data)), total=n):
         gold = {str(g).strip() for g in y}
         try:
             retrievals = retrieve(Query(prompt=X))
@@ -39,7 +39,6 @@ def metrics(X_data: list, y_data: list):
         recalls += recall
         precisions += precision
         f1s += f1
-        details.append({"i": i, "soru": X, "beklenen": sorted(gold), "getirilen": sorted(p_ids), "recall": recall, "precision": precision})
 
     ok = n - len(errors)
     if ok == 0:
@@ -48,18 +47,12 @@ def metrics(X_data: list, y_data: list):
 
     os.makedirs("tests", exist_ok=True)
     with open("tests/test_results.txt", "a", encoding="utf-8") as f:
-        f.write(f"========== TEST RESULTS (parent-child kapsamlı test) - {ok}/{n} ÖRNEK ==========\n")
+        f.write(f"========== TEST RESULTS (query-passage prefixleri eklendi) - {ok}/{n} ÖRNEK ==========\n")
         f.write(f"Ortalama k (tekil parent): {avg_k}\n")
         f.write(f"Recall: %{round(recalls / ok * 100, 2)}\n")
         f.write(f"Precision: %{round(precisions / ok * 100, 2)}\n")
         f.write(f"F1 (macro): %{round(f1s / ok * 100, 2)}\n")
-        if errors:
-            f.write(f"Hatalı sorgu sayısı: {len(errors)}\n")
         f.write("\n")
-
-    with open("tests/test_details.json", "w", encoding="utf-8") as f:
-        json.dump({"detaylar": details, "hatalar": errors}, f, ensure_ascii=False, indent=2)
-
-
+        
 if __name__ == "__main__":
     metrics(test_X, test_y)

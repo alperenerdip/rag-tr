@@ -11,7 +11,8 @@ class Query(BaseModel):
 
 @router.post("/retrieve")
 def retrieve(body: Query):
-    d_query = next(mau.dense_model.query_embed(body.prompt))
+    query = f"query: {body.prompt}"
+    d_query = next(mau.dense_model.query_embed(query))
     s_embed = next(mau.sparse_model.query_embed(body.prompt))
     s_query = models.SparseVector(indices=s_embed.indices.tolist(), values=s_embed.values.tolist())
     

@@ -14,3 +14,9 @@ Recall: %94.95
 Precision: %40.82
 F1 (macro): %55.77
 
+========== TEST RESULTS (query-passage prefixleri eklendi) - 396/396 ÖRNEK ==========
+Ortalama k (tekil parent): 2.63
+Recall: %95.03
+Precision: %40.82
+F1 (macro): %55.82
+

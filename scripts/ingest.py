@@ -1,9 +1,10 @@
 import os
 import uuid
+import redis
 import scripts.mau as mau
 from io import BytesIO
 from typing import Annotated
-from fastapi import APIRouter, File, UploadFile, HTTPException, Form
+from fastapi import APIRouter, File, UploadFile, HTTPException
 from qdrant_client import models
 from scripts.collection import client, create_collection
 from docling.document_converter import DocumentConverter, DocumentStream
@@ -11,15 +12,14 @@ from dotenv import load_dotenv
 load_dotenv()
 
 router = APIRouter()
-COLLECTION_NAME = os.getenv("COLLECTION_NAME")
+COLLECTION_NAME = os.getenv("PC_COLLECTION_NAME")
+R_PORT = os.getenv("R_PORT")
+r = redis.Redis(host="localhost", port=R_PORT, decode_responses=True)
 
 @router.post("/ingest")
-def ingest(files: Annotated[list[UploadFile], File()], page_level: bool = Form()):
-    """
-    Uzun metin, makale, kitap gibi dosyalarda 'page_level=false' kullanılmalı. Ders konu anlatım dosyaları gibi her sayfanın başlık + içerik formatında olduğu
-    durumlarda ise 'page_level=true' kullanmak daha verimli olacaktır.
-    """
-    assert len(files) <= 10, HTTPException(status_code=502, detail="Tek seferde en fazla 10 adet dosya yüklenebilir.")
+def ingest(files: Annotated[list[UploadFile], File()]):
+    if len(files) > 10:
+        raise HTTPException(status_code=413, detail="Tek seferde maksimum 10 adet dosya yüklenebilir.")
     
     rejected = []
     processed = []
@@ -37,7 +37,7 @@ def ingest(files: Annotated[list[UploadFile], File()], page_level: bool = Form()
             processed.append(file)
         
     try:
-        if len(processed) < 1:
+        if not processed:
             detail = {
                 "status": "failed",
                 "detail": "İşlenmeye uygun dosya bulunamadı",
@@ -54,34 +54,49 @@ def ingest(files: Annotated[list[UploadFile], File()], page_level: bool = Form()
             doc = DocumentStream(name=file.filename, stream=bytes)
             data = converter.convert(doc).document
             
-            texts = []
-            headings = []
-            if page_level:
-                for i in range(data.num_pages()):
-                    chunk = data.export_to_markdown(page_no=i+1)
-                    texts.append(chunk)
-                    headings.append("")
-                    
-            else:
-                chunks = list(mau.chunker.chunk(data))
-                for chunk in chunks:
-                    headings.append(chunk.meta.headings)
-                    texts.append(mau.chunker.contextualize(chunk))
-                        
-            tokens = list(mau.tokenizer_model.encode(texts))
+            parents = []                  
+            chunks = list(mau.chunker.chunk(data))
+            for i, chunk in enumerate(chunks):
+                text = mau.chunker.contextualize(chunk)
+                namespace = file.filename + str(i+1)
+                uid = str(uuid.uuid3(uuid.NAMESPACE_DNS, namespace))
+                parents.append((text, str(uid), chunk.meta.headings, i+1))
+            
+            children = []
+            for t in parents:
+                text, id, headings, chunk_no = t
+                head = " | ".join(headings)
+                r.hset(id, mapping={"text": text, "headings": head, "chunk_no": chunk_no, "source": file.filename})
+                chunker = mau.child_chunker.chunkerify(mau.tokenizer_model, 316)
+                child_chunks = chunker(text)
+                for c in child_chunks:
+                    children.append((c, id))
+                
+            tokens = [mau.tokenizer_model.encode(m[0]) for m in children]
+            
             file_name = os.path.splitext(file.filename)[0]
-            chunk_path = f"scripts/chunks/{file_name}.txt"
+            parent_path = f"scripts/chunks/{file_name}-P.txt"
+            child_path = f"scripts/chunks/{file_name}-C.txt"
             
-            with open(chunk_path, "w", encoding="utf-8") as f:
-                for idx, (text, token) in enumerate(zip(texts, tokens)):
-                    f.write(f"================== CHUNK {idx+1} TOKEN LEN {len(token)} ==================\n")
-                    f.write(f"{text}\n\n")
-                        
-            embeddings = list(mau.dense_model.embed(texts))
+            with open(parent_path, "w", encoding="utf-8") as f:
+                for idx, p in enumerate(parents):
+                    f.write(f"================== CHUNK {idx+1} ID {p[1]} ==================\n")
+                    f.write(f"{p[0]}\n\n")
+            
+            texts = []       
+            with open(child_path, "w", encoding="utf-8") as f:
+                for idx, (c, token) in enumerate(zip(children, tokens)):
+                    texts.append(c[0])
+                    f.write(f"================== CHUNK {idx+1} TOKEN LEN {len(token)} ID {c[1]} ==================\n")
+                    f.write(f"{c[0]}\n\n")
+            
+            passage = "passage: "
+            passages = [passage+t for t in texts]
+            embeddings = list(mau.dense_model.embed(passages))
             sparse_embeddings = list(mau.sparse_model.embed(texts))
-            points = []
             
-            for idx, (embed, s_embed, text, header) in enumerate(zip(embeddings, sparse_embeddings, texts, headings)):
+            points = []
+            for idx, (embed, s_embed, c) in enumerate(zip(embeddings, sparse_embeddings, children)):
                 points.append(
                     models.PointStruct(
                         id=str(uuid.uuid4()),
@@ -93,10 +108,10 @@ def ingest(files: Annotated[list[UploadFile], File()], page_level: bool = Form()
                             )
                         },
                         payload={
-                            "text": text,
+                            "parent_id": c[1],
+                            "text": c[0],
                             "file_name": file.filename,
-                            "chunk_no": idx+1,
-                            "headings": header
+                            "chunk_no": idx+1
                         }
                     )
                 )
@@ -106,15 +121,14 @@ def ingest(files: Annotated[list[UploadFile], File()], page_level: bool = Form()
                 points=points
             )
             
-            print(f"{file.filename} adlı dosya {COLLECTION_NAME} koleksiyonuna başarıyla eklendi.")
+            print(f"===== {file.filename} ({len(points)} chunk) adlı dosya {COLLECTION_NAME} koleksiyonuna başarıyla eklendi. ===== ")
         
-        if len(rejected) > 0:
+        if rejected:
             return {
                 "status": "warning",
                 "detail": f"{len(rejected)} adet dosya işlenemedi. -- {len(processed)} adet dosya başarılı bir şekilde işlendi.",
                 "rejected_files_info": rejected
             }
-            
             
         return {
             "status": "success",

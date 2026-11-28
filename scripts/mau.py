@@ -1,10 +1,10 @@
-from docling.chunking import HybridChunker, HierarchicalChunker
+import semchunk
+from docling.chunking import HybridChunker
 from docling_core.transforms.chunker.tokenizer.huggingface import HuggingFaceTokenizer
 from transformers import AutoTokenizer
 from fastembed import TextEmbedding, SparseTextEmbedding
 from fastembed.rerank.cross_encoder import TextCrossEncoder
 from fastembed.common.model_description import PoolingType, ModelSource
-import semchunk
 
 DENSE_MODEL_ID = "intfloat/multilingual-e5-small"
 SPARSE_MODEL_ID = "Qdrant/bm25"
