@@ -38,7 +38,8 @@ def ingest_intent():
             datas.append((keys[i], text))        
     
     for tupl in datas:
-        vector = next(dense_model.embed(tupl[1]))
+        passage = f"passage: {tupl[1]}"
+        vector = next(dense_model.embed(passage))
         
         points.append(
             models.PointStruct(
@@ -67,7 +68,8 @@ def get_intent(prompt: str) -> str:
     else:
         ingest_intent()
         
-    d_query = next(dense_model.query_embed(prompt))
+    q = f"query: {prompt}"
+    d_query = next(dense_model.query_embed(q))
     
     query = client.query_points(
         collection_name=COLLECTION_NAME,
