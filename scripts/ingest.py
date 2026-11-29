@@ -12,7 +12,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 router = APIRouter()
-COLLECTION_NAME = os.getenv("PC_COLLECTION_NAME")
+COLLECTION_NAME = os.getenv("COLLECTION_NAME")
 R_PORT = os.getenv("R_PORT")
 r = redis.Redis(host="localhost", port=R_PORT, decode_responses=True)
 

@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 URL = os.getenv("URL")
-COLLECTION_NAME = os.getenv("PC_COLLECTION_NAME")
+COLLECTION_NAME = os.getenv("COLLECTION_NAME")
 
 client = QdrantClient(url=URL)
 

@@ -22,31 +22,39 @@ def req(body):
         with connect_sse(client, "POST", "http://localhost:8989/rag", json=body) as event_source:
             with Live() as l:
                 t = ""
-                s = ""
                 for sse in event_source.iter_sse():
-                    if sse.event == "token":
-                        t += sse.data
-                        text = from_json(t, allow_partial="trailing-strings")
-                        try:
-                            ans = text["answer"]
-                            p = Panel(Markdown(ans), subtitle=s, subtitle_align="right")
+                    match sse.event:
+                        
+                        case "error":
+                            print(sse.data, end="")
+                    
+                        case "done":
+                            break
+                    
+                        case "token":
+                            t += sse.data
+                            text = from_json(t, allow_partial="trailing-strings")
+                            try:
+                                ans = text["answer"]
+                                p = Panel(Markdown(ans))
+                                l.update(p)
+                            except:
+                                continue
+                        
+                        case "final":
+                            final = from_json(sse.data)
+                            a = final.get("answer")
+                            s = final.get("source")
+                            p = Panel(Markdown(a), subtitle=s, subtitle_align="right")
                             l.update(p)
-                        except:
-                            continue
-                        try:
-                            source = text["source_infos"]
-                            s = source
-                        except:
-                            continue
-                    
-                    if sse.event == "error":
-                        print(sse.data, end="")
-                    
+                            
 def inference():
     session_id = str(random.randint(10**(5-1), 10**5 - 1))
     user_name = input("Kullanıcı adı: ")
     while True:
         prompt = input(">> ")
+        if prompt == "exit":
+            break
         keys = ("query", "user_name", "session_id")
         values = (dict(prompt=prompt), user_name, session_id)
         obj = dict(zip(keys, values))

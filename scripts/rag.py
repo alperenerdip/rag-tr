@@ -9,6 +9,7 @@ from fastapi import APIRouter, HTTPException, Depends
 from fastapi.sse import EventSourceResponse, ServerSentEvent
 from pydantic import BaseModel, Field
 from scripts.retrieval import retrieve
+from scripts.nli import find_source
 from datetime import datetime
 load_dotenv()
 
@@ -43,7 +44,6 @@ class Chat(BaseModel):
 
 class Answer(BaseModel):
     answer: str = Field(description="Kullanıcının sorusunun yanıtı")
-    source_infos: str | None = Field(description="Yanıtı vermene yardımcı olan kaynak adları ve başlıkları. Başlık yok ise sayfa numarası. Örneğin: 'file_name.pdf, 3' veya 'file_name, 3.1 Baslık Adı' şeklinde oluştur.")
 
 tools = [
     {
@@ -88,7 +88,7 @@ def get_parent(retrieves: list):
     parent_chunks = [r.hgetall(id) for id in parent_ids]
     
     return parent_chunks
-                  
+    
 def generate_input(session_id: str, prompt: str):
     chat_key = f"chat:{session_id}"
     input_list = [{"role": "user", "content": prompt}]
@@ -124,7 +124,7 @@ def save_turn(session_id: str, user_name: str, chat_list: list, input_tokens: in
     pipe.execute()
     
 def model_call(input_list):
-    arg, tool_call = "", []
+    arg, tool_rets = "", []
     try:
         with client.responses.stream(
             model=model,
@@ -152,7 +152,8 @@ def model_call(input_list):
                             tool_needed = True
                             call_id = item.call_id
                             arg = json.loads(item.arguments)
-                            tool_call = get_parent(retrieve(Query(**arg)))
+                            tool_rets = retrieve(Query(**arg))
+                            tool_call = get_parent(tool_rets)
                             tool_result = json.dumps(tool_call, ensure_ascii=False)
                             fco = [{"type": "function_call_output", "call_id": call_id, "output": tool_result}]
                     input_list += new_list + fco
@@ -175,7 +176,7 @@ def model_call(input_list):
                             raise RuntimeError(event.message)
                             
         final_response = stream.get_final_response()
-        yield final_response, "final", arg, tool_call
+        yield final_response, "final", arg, tool_rets
                 
     except Exception as e:
         yield repr(e), "error"
@@ -202,7 +203,14 @@ def check_rate_limit(body: Chat):
     total_tokens = sum(int(v or 0) for v in p[3])
     if total_tokens > TOKEN_LIMIT:
         raise HTTPException(status_code=429, detail="Token limiti dolduruldu.")
+
+def get_source_info(pid: str):
+    parent = r.hgetall(pid)
+    source = parent.get("source")
+    headings = parent.get("headings")
     
+    return source, headings
+
 @router.post("/rag", response_class=EventSourceResponse)
 def rag(body: Chat, _=Depends(check_rate_limit)):
     try:
@@ -215,7 +223,13 @@ def rag(body: Chat, _=Depends(check_rate_limit)):
             elif "final" in rs:
                 final_response, _, arg, tool_retrieves = rs
                 final_answer = final_response.output_parsed
-                yield ServerSentEvent(data=final_answer, event="final")
+                if tool_retrieves:
+                    source = get_source_info(find_source(tool_retrieves, final_answer.answer))
+                    src = ", ".join(source)
+                    output = {"answer": final_answer.answer, "source": src}
+                else:
+                    output = {"answer": final_answer.answer, "source": None}
+                yield ServerSentEvent(data=output, event="final")
             elif "error" in rs:
                 err, _ = rs
                 yield ServerSentEvent(raw_data=err, event="error")
