@@ -1,12 +1,17 @@
+import scripts.routes.retrieval as rt
+import scripts.routes.ingest as ing
 from fastapi import FastAPI
-import scripts.ingest as ingest
-import scripts.retrieval as retrieval
-import scripts.rag as rag
-import scripts.nli as nli
+from scripts.config import Settings
+from contextlib import asynccontextmanager, ExitStack
+from scripts.container import build_container
 
-app = FastAPI()
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    with ExitStack() as stack:
+        app.state.container = build_container(Settings(), stack)
+        yield
+                
+app = FastAPI(lifespan=lifespan)
 
-app.include_router(ingest.router)
-app.include_router(retrieval.router)
-app.include_router(rag.router)
-app.include_router(nli.router)
+app.include_router(rt.router)
+app.include_router(ing.router)

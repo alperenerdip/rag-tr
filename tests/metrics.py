@@ -1,7 +1,8 @@
 import os
 from datas.test_data import test_X, test_y
-from scripts.retrieval import retrieve, Query
 from tqdm import tqdm
+from scripts.deps import get_retriever
+from scripts.routes.retrieval import Query
 
 def validate(X_data, y_data):
     assert len(X_data) == len(y_data), f"Uzunluk farkı: X={len(X_data)}, y={len(y_data)}"
@@ -15,6 +16,8 @@ def validate(X_data, y_data):
         seen[q] = i
 
 def metrics(X_data: list, y_data: list):
+    retriever = get_retriever()
+
     validate(X_data, y_data)
     n = len(X_data)
     total_k = recalls = precisions = f1s = 0
@@ -23,7 +26,7 @@ def metrics(X_data: list, y_data: list):
     for i, (X, y) in tqdm(enumerate(zip(X_data, y_data)), total=n):
         gold = {str(g).strip() for g in y}
         try:
-            retrievals = retrieve(Query(prompt=X))
+            retrievals = retriever.retrieve(Query(prompt=X))
         except Exception as e:
             errors.append({"i": i, "soru": X, "hata": repr(e)})
             continue

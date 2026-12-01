@@ -1,0 +1,25 @@
+from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import SecretStr
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env")
+
+    openai_api_key: SecretStr
+    q_url: str = "http://localhost:6333"
+    r_url: str = "redis://localhost:6379"
+    collection_name: str
+    llm_model: str = "gpt-6-luna"
+    embed_dim: int = 384
+    session_ttl_seconds: int = 3600
+    rate_limit_per_min: int = 5
+    token_limit_per_min: int = 20000
+    dense_model_id: str = "intfloat/multilingual-e5-small"
+    sparse_model_id: str = "Qdrant/bm25"
+    reranker_model_id: str = "jinaai/jina-reranker-v2-base-multilingual"
+    nli_model_id: str = "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli"
+    parent_max_tokens: int = 1024
+    child_max_tokens: int = 316
+    max_file_number: int = 10
+    max_file_size_mb: int = 10
+    supported_files: set[str] = {".pdf", ".pptx", ".docx", ".xlsx"}
+    
