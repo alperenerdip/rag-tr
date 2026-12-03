@@ -13,6 +13,7 @@ from app.stores.rate_limiter import RateLimiter
 from app.stores.parent_store import ParentStore
 from app.services.ingest import IngestionService
 from app.stores.session_store import SessionStore
+from app.stores.log_store import LogStore
 from docling.document_converter import DocumentConverter
 
 @dataclass(frozen=True)
@@ -63,7 +64,8 @@ def build_container(config: Settings, stack: ExitStack) -> Container:
     
     session_store = SessionStore(config=config, r=r)
     rate_limiter = RateLimiter(config=config, r=r)
-    chat_service = ChatService(config=config, client=llm_client, ps=parent_store, ss=session_store, retriever=retriever, nlis=nli_service, rl=rate_limiter)
+    log_store = LogStore(config)
+    chat_service = ChatService(config=config, client=llm_client, ps=parent_store, ss=session_store, retriever=retriever, nlis=nli_service, rl=rate_limiter, ls=log_store)
     
     return Container(
         config=config,

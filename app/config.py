@@ -25,3 +25,4 @@ class Settings(BaseSettings):
     max_file_size_mb: int = 10
     supported_files: set[str] = {".pdf", ".pptx", ".docx", ".xlsx"}
     tracing_enabled: bool = False
+    log_dir: str

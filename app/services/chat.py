@@ -1,15 +1,17 @@
 import json
 import logging
+from datetime import datetime
 from openai import OpenAI
 from app.prompts import chat
 from app.config import Settings
-from app.domain import  Source, Child
+from app.domain import  Source, Child, Log
 from app.services.nli import NLIService
 from dataclasses import dataclass, asdict
 from app.services.retrieval import Retriever
 from app.stores.rate_limiter import RateLimiter
 from app.stores.parent_store import ParentStore
 from app.stores.session_store import SessionStore
+from app.stores.log_store import LogStore
 
 @dataclass
 class TokenEvent:
@@ -33,7 +35,7 @@ class ModelResult:
     tool_arg: dict | None = None
 
 class ChatService:
-    def __init__(self, config: Settings, client: OpenAI, ps: ParentStore, ss: SessionStore, retriever: Retriever, nlis: NLIService, rl: RateLimiter):
+    def __init__(self, config: Settings, client: OpenAI, ps: ParentStore, ss: SessionStore, retriever: Retriever, nlis: NLIService, rl: RateLimiter, ls: LogStore):
         self.config = config
         self.client = client
         self.parent_store = ps
@@ -41,6 +43,7 @@ class ChatService:
         self.retriever = retriever
         self.nlis = nlis
         self.rate_limiter = rl
+        self.log_store = ls
         
     def _generate_input(self, session_id: str, prompt: str) -> list[dict]:
         input = [{"role": "user", "content": prompt}]
@@ -140,7 +143,7 @@ class ChatService:
     
     def chat(self, session_id: str, user_name: str, prompt: str):
         input_list = self._generate_input(session_id, prompt)
-        
+        arg, tool_rets, source = None, None, None
         response = self._model_call(input_list)
         for out in response:
             match out:
@@ -154,7 +157,9 @@ class ChatService:
                     input_tokens, output_tokens = out.input_token, out.output_token
                     answer = out.answer
                     if out.tool_children:
-                        pid = self.nlis.get_relevant_pid(out.tool_children, answer)
+                        arg = out.tool_arg
+                        tool_rets = out.tool_children
+                        pid = self.nlis.get_relevant_pid(tool_rets, answer)
                         relevant_parent = self.parent_store.get_parents([pid])[0]
                         source = Source(file_name=relevant_parent.source, headings=relevant_parent.headings)
                         yield FinalEvent(answer, source)
@@ -167,4 +172,12 @@ class ChatService:
             self.session_store.save_chat(session_id, prompt, answer)
             
         except Exception:
-            logging.exception("tur sonu kaydetmeleri yaparken hata oluştu")
+            logging.exception("tur sonu redis kaydetmeleri yaparken hata oluştu")
+            
+        try:
+            tm = datetime.now().strftime("%H:%M:%S")
+            log = Log(tm, session_id, user_name, prompt, input_tokens, output_tokens, answer, arg, tool_rets, source)
+            self.log_store.save_log(log)
+        
+        except Exception:
+            logging.exception("log kaydedilirken hata")
