@@ -1,14 +1,17 @@
-from dataclasses import dataclass
+import app.ml.models as mlm
 from redis import Redis
-from contextlib import ExitStack
-from qdrant_client import QdrantClient
 from openai import OpenAI
-from scripts.config import Settings
-import scripts.ml_models as mlm
-from scripts.services.retriever import Retriever
-from scripts.parent_handler import ParentStore
-from scripts.services.ingest import IngestionService
-from scripts.services.nli import NLIService
+from app.config import Settings
+from contextlib import ExitStack
+from dataclasses import dataclass
+from qdrant_client import QdrantClient
+from app.services.nli import NLIService
+from app.services.chat import ChatService
+from app.services.retrieval import Retriever
+from app.stores.rate_limiter import RateLimiter
+from app.stores.parent_store import ParentStore
+from app.services.ingest import IngestionService
+from app.stores.session_store import SessionStore
 from docling.document_converter import DocumentConverter
 
 @dataclass(frozen=True)
@@ -25,7 +28,10 @@ class Container:
     chunkings: mlm.Chunkings
     nli: mlm.NLIModel
     nli_service: NLIService
-    
+    session_store: SessionStore
+    rate_limiter: RateLimiter
+    chat_service: ChatService
+
 def build_container(config: Settings, stack: ExitStack) -> Container:
     
     r = stack.enter_context(Redis.from_url(config.r_url, decode_responses=True))
@@ -47,6 +53,10 @@ def build_container(config: Settings, stack: ExitStack) -> Container:
     
     nli_service = NLIService(nli)
     
+    session_store = SessionStore(config=config, r=r)
+    rate_limiter = RateLimiter(config=config, r=r)
+    chat_service = ChatService(config=config, client=llm_client, ps=parent_store, ss=session_store, retriever=retriever, nlis=nli_service, rl=rate_limiter)
+    
     return Container(
         config=config,
         r=r,
@@ -59,5 +69,8 @@ def build_container(config: Settings, stack: ExitStack) -> Container:
         models=models,
         chunkings=chunkings,
         nli=nli,
-        nli_service=nli_service
+        nli_service=nli_service,
+        session_store=session_store,
+        rate_limiter=rate_limiter,
+        chat_service=chat_service
     )

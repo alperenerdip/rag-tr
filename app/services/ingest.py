@@ -4,23 +4,17 @@ import logging
 from io import BytesIO
 from typing import BinaryIO
 from dataclasses import dataclass
-from scripts.config import Settings
+from app.domain import Parent, Child
+from app.config import Settings
 from qdrant_client import QdrantClient, models
-from scripts.ml_models import MLModels, Chunkings
-from scripts.parent_handler import Parent, ParentStore
+from app.ml.models import MLModels, Chunkings
+from app.stores.parent_store import ParentStore
 from docling.document_converter import DocumentConverter, DocumentStream
 
 @dataclass
 class FFile:
     name: str
     data: BytesIO
-
-@dataclass
-class Child:
-    parent_id: str
-    text: str
-    source: str
-    chunk_no: int
 
 @dataclass
 class Rejected:

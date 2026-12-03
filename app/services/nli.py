@@ -1,5 +1,6 @@
 import torch
-from scripts.ml_models import NLIModel
+from app.ml.models import NLIModel
+from app.domain import Parent, Source
 
 class NLIService():
     def __init__(self, nlim: NLIModel):
@@ -7,13 +8,13 @@ class NLIService():
         self.model = nlim.model
         self.tokenizer = nlim.tokenizer
 
-    def find_source(self, retrievals: list, model_answer: str) -> str:
-        children = [c.get("text") for c in retrievals]
+    def get_relevant_source(self, parents: list[Parent], model_answer: str) -> Source:
+        texts = [parent.text for parent in parents]
         _ = ["entailment", "neutral", "contradiction"]
         
         e_scores = []
-        for child in children:
-            inputs = self.tokenizer(child, model_answer, truncation=True, return_tensors="pt").to(self.device)
+        for t in texts:
+            inputs = self.tokenizer(t, model_answer, truncation=True, return_tensors="pt").to(self.device)
             with torch.no_grad():
                 output = self.model(**inputs)
             
@@ -23,6 +24,7 @@ class NLIService():
             
         max_e_idx = e_scores.index(max(e_scores))
         
-        pid = retrievals[max_e_idx].get("parent_id")
+        parent = parents[max_e_idx]
+        source = Source(parent.source, parent.headings)
         
-        return str(pid)
+        return source

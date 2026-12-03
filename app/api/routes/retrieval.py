@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
-from scripts.deps import get_retriever
-from scripts.services.retriever import Retriever
+from app.api.deps import get_retriever
+from app.services.retrieval import Retriever
 
 router = APIRouter()
 

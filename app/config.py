@@ -2,17 +2,18 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import SecretStr
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env")
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     openai_api_key: SecretStr
     q_url: str = "http://localhost:6333"
-    r_url: str = "redis://localhost:6379"
+    r_url: str = "redis://localhost:6379/0"
     collection_name: str
     llm_model: str = "gpt-6-luna"
     embed_dim: int = 384
     session_ttl_seconds: int = 3600
     rate_limit_per_min: int = 5
-    token_limit_per_min: int = 20000
+    rate_expire_sec: int = 60
+    token_limit_per_session: int = 20000
     dense_model_id: str = "intfloat/multilingual-e5-small"
     sparse_model_id: str = "Qdrant/bm25"
     reranker_model_id: str = "jinaai/jina-reranker-v2-base-multilingual"

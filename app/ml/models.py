@@ -6,7 +6,7 @@ from transformers import AutoTokenizer, AutoModelForSequenceClassification, PreT
 from docling.chunking import HybridChunker
 from docling_core.transforms.chunker.tokenizer.huggingface import HuggingFaceTokenizer
 from semchunk import semchunk, Chunker
-from scripts.config import Settings
+from app.config import Settings
 from fastembed.common.model_description import PoolingType, ModelSource
 
 @dataclass(frozen=True)
@@ -21,7 +21,6 @@ class Chunkings:
     parent_tokenizer: HuggingFaceTokenizer
     parent_chunker: HybridChunker
     child_chunker: Chunker
-
 
 @dataclass(frozen=True)
 class NLIModel:

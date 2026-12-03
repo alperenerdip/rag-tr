@@ -1,6 +1,7 @@
 from qdrant_client import models
-from scripts.ml_models import MLModels
+from app.ml.models import MLModels
 from qdrant_client import QdrantClient
+from app.domain import Child
 
 class Retriever:
     def __init__(self, models: MLModels, q_client: QdrantClient, collection_name: str):
@@ -10,7 +11,7 @@ class Retriever:
         self.reranker_model = models.reranker_model
         self.client = q_client
         
-    def retrieve(self, prompt: str) -> list[dict]:
+    def retrieve(self, prompt: str) -> list[Child]:
         query = f"query: {prompt}"
         d_query = next(self.dense_model.query_embed(query))
         s_embed = next(self.sparse_model.query_embed(prompt))
@@ -27,23 +28,18 @@ class Retriever:
             limit=7
         )
 
-        results, chunk_numbers, file_names, parent_ids = [], [], [], []
+        children, documents = [], []
         for p in query.points:
-            results.append(p.payload["text"])
-            file_names.append(p.payload["file_name"])
-            chunk_numbers.append(p.payload["chunk_no"])
-            parent_ids.append(p.payload["parent_id"])
+            children.append(Child(parent_id=p.payload["parent_id"], text=p.payload["text"], source=p.payload["file_name"], chunk_no=p.payload["chunk_no"]))
+            documents.append(p.payload["text"])
+        
+        new_scores = list(self.reranker_model.rerank(query=prompt, documents=documents))
 
-        new_scores = list(self.reranker_model.rerank(query=prompt, documents=results))
+        output = list(zip(new_scores, children))
+        output.sort(key=lambda x: x[0], reverse=True)
 
-        output = list(zip(results, new_scores, file_names, chunk_numbers, parent_ids))
-        output.sort(key=lambda x: x[1], reverse=True)
-
-        results = tuple(output)[:3]
-
-        keys = ("text", "score", "source", "chunk_no", "parent_id")
-        final_results = []
-        for tupl in results:
-            final_results.append(dict(zip(keys, tupl)))
-
-        return final_results
+        results = []
+        for t in output:
+            results.append(t[1])
+            
+        return results[:3]

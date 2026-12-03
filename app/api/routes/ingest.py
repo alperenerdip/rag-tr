@@ -1,10 +1,10 @@
 import logging
-from fastapi import APIRouter, File, UploadFile, Depends, HTTPException
-from typing import Annotated
-from scripts.deps import get_ingestion_service
-from scripts.services.ingest import IngestionService, FFile
 from io import BytesIO
-from scripts.services.ingest import IngestValidationError
+from typing import Annotated
+from app.api.deps import get_ingestion_service
+from app.services.ingest import IngestValidationError
+from app.services.ingest import IngestionService, FFile
+from fastapi import APIRouter, File, UploadFile, Depends, HTTPException
 
 router = APIRouter()
 

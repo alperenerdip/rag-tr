@@ -1,8 +1,8 @@
 import os
-from datas.test_data import test_X, test_y
+from evaluation.datas.test_data import test_X, test_y
 from tqdm import tqdm
-from scripts.deps import get_retriever
-from scripts.routes.retrieval import Query
+from app.api.deps import get_retriever
+from app.api.routes.retrieval import Query
 
 def validate(X_data, y_data):
     assert len(X_data) == len(y_data), f"Uzunluk farkı: X={len(X_data)}, y={len(y_data)}"
