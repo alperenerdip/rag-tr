@@ -3,7 +3,7 @@ import logging
 from openai import OpenAI
 from app.prompts import chat
 from app.config import Settings
-from app.domain import Parent, Source, Child
+from app.domain import  Source, Child
 from app.services.nli import NLIService
 from dataclasses import dataclass, asdict
 from app.services.retrieval import Retriever
@@ -53,7 +53,7 @@ class ChatService:
         return input
             
     def _model_call(self, input_list):
-        tool_parents = []
+        tool_rets, fco = [], []
         arg = None
         final_response = None
         tool_needed = False
@@ -153,11 +153,14 @@ class ChatService:
                 case ModelResult():
                     input_tokens, output_tokens = out.input_token, out.output_token
                     answer = out.answer
-                    pid = self.nlis.get_relevant_pid(out.tool_children, answer) if out.tool_children else None
-                    relevant_parent = self.parent_store.get_parents(pid)[0]
-                    source = Source(file_name=relevant_parent.source, headings=relevant_parent.headings)
-                    yield FinalEvent(answer, source)
-        
+                    if out.tool_children:
+                        pid = self.nlis.get_relevant_pid(out.tool_children, answer)
+                        relevant_parent = self.parent_store.get_parents([pid])[0]
+                        source = Source(file_name=relevant_parent.source, headings=relevant_parent.headings)
+                        yield FinalEvent(answer, source)
+                    else:
+                        yield FinalEvent(answer)
+                        
         try:
             self.session_store.add_tokens(session_id, input_tokens, output_tokens)
             self.session_store.save_session(session_id, user_name)

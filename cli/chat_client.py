@@ -33,14 +33,17 @@ def req(body):
                                 continue
                         
                         case "final":
+                            source = ""
                             final = from_json(sse.data)
                             a = final["answer"]
-                            file_name = final["source"]["file_name"] # str
-                            headings = final["source"]["headings"] # list
-                            source = file_name + ", " + " | ".join(headings)
+                            if final["source"]:
+                                file_name = final["source"]["file_name"] # str
+                                headings = final["source"]["headings"] # list
+                                source = file_name + ", " + " | ".join(headings)
+                                
                             p = Panel(Markdown(a), subtitle=source, subtitle_align="right")
                             l.update(p)
-                            
+                                
 def inference():
     session_id = str(random.randint(10**(5-1), 10**5 - 1))
     user_name = input("Kullanıcı adı: ")

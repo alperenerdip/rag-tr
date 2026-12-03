@@ -1,7 +1,8 @@
 import app.ml.models as mlm
+from app.config import Settings
+from phoenix.otel import register
 from redis import Redis
 from openai import OpenAI
-from app.config import Settings
 from contextlib import ExitStack
 from dataclasses import dataclass
 from qdrant_client import QdrantClient
@@ -33,6 +34,13 @@ class Container:
     chat_service: ChatService
 
 def build_container(config: Settings, stack: ExitStack) -> Container:
+    if config.tracing_enabled:
+        provider = register(
+            project_name="rag-tr",
+            auto_instrument=True,
+            endpoint=config.phoenix_collector_endpoint
+        )
+        stack.callback(provider.shutdown)
     
     r = stack.enter_context(Redis.from_url(config.r_url, decode_responses=True))
     

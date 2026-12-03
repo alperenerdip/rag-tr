@@ -5,6 +5,7 @@ __pycache__/
 logs
 qdrant_data
 redis_data
+phoenix_data
 chunks/
 x.py
 todo.txt
