@@ -21,12 +21,12 @@ class ErrorEvent:
     
 @dataclass
 class FinalEvent:
-    model_answer: str
+    answer: str
     source: Source | None = None
 
 @dataclass
 class ModelResult:
-    model_answer: str
+    answer: str
     input_token: int
     output_token: int
     tool_parents: list[Parent] | None = None
@@ -119,7 +119,7 @@ class ChatService:
                         final_response = stream.get_final_response()
             
             yield ModelResult(
-                model_answer=final_response.output_parsed.answer,
+                answer=final_response.output_parsed.answer,
                 input_token=final_response.usage.input_tokens,
                 output_token=final_response.usage.output_tokens,
                 tool_parents=tool_parents,
@@ -152,15 +152,15 @@ class ChatService:
                         
                 case ModelResult():
                     input_tokens, output_tokens = out.input_token, out.output_token
-                    model_answer = out.model_answer
-                    source = self.nlis.get_relevant_source(out.tool_parents, model_answer) if out.tool_parents else None
+                    answer = out.answer
+                    source = self.nlis.get_relevant_source(out.tool_parents, answer) if out.tool_parents else None
                         
-                    yield FinalEvent(model_answer, source)
+                    yield FinalEvent(answer, source)
         
         try:
             self.session_store.add_tokens(session_id, input_tokens, output_tokens)
             self.session_store.save_session(session_id, user_name)
-            self.session_store.save_chat(session_id, prompt, model_answer)
+            self.session_store.save_chat(session_id, prompt, answer)
             
         except Exception:
             logging.exception("tur sonu kaydetmeleri yaparken hata oluştu")

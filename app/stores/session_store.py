@@ -39,9 +39,9 @@ class SessionStore:
         
         return token_count
 
-    def save_chat(self, session_id: str, user_prompt: str, model_answer: str):
+    def save_chat(self, session_id: str, user_prompt: str, answer: str):
         chat_key = f"chat:{session_id}"
-        chat_list = [{"role": "user", "content": user_prompt}, {"role": "assistant", "content": model_answer}]
+        chat_list = [{"role": "user", "content": user_prompt}, {"role": "assistant", "content": answer}]
         
         p = self.r.pipeline()
         

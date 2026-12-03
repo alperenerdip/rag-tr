@@ -1,6 +1,5 @@
 import httpx
 import random
-from pydantic import BaseModel
 from rich.live import Live
 from rich.markdown import Markdown
 from rich.panel import Panel
@@ -9,17 +8,9 @@ from httpx_sse import connect_sse
 
 timeout = httpx.Timeout(read=30.0, connect=5.0, write=None, pool=None)
 
-class Query(BaseModel):
-    prompt: str
-    
-class Chat(BaseModel):
-    query: Query
-    user_name: str
-    session_id: str
-
 def req(body): 
     with httpx.Client(timeout=timeout) as client:
-        with connect_sse(client, "POST", "http://localhost:8989/rag", json=body) as event_source:
+        with connect_sse(client, "POST", "http://localhost:8989/chat", json=body) as event_source:
             with Live() as l:
                 t = ""
                 for sse in event_source.iter_sse():
@@ -43,9 +34,11 @@ def req(body):
                         
                         case "final":
                             final = from_json(sse.data)
-                            a = final.get("answer")
-                            s = final.get("source")
-                            p = Panel(Markdown(a), subtitle=s, subtitle_align="right")
+                            a = final["answer"]
+                            file_name = final["source"]["file_name"] # str
+                            headings = final["source"]["headings"] # list
+                            source = file_name + ", " + " | ".join(headings)
+                            p = Panel(Markdown(a), subtitle=source, subtitle_align="right")
                             l.update(p)
                             
 def inference():
@@ -57,8 +50,7 @@ def inference():
             break
         keys = ("query", "user_name", "session_id")
         values = (dict(prompt=prompt), user_name, session_id)
-        obj = dict(zip(keys, values))
-        body = Chat.model_validate(obj).model_dump()
+        body = dict(zip(keys, values))
         req(body)
         
 if __name__ == "__main__":

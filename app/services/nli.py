@@ -8,13 +8,13 @@ class NLIService():
         self.model = nlim.model
         self.tokenizer = nlim.tokenizer
 
-    def get_relevant_source(self, parents: list[Parent], model_answer: str) -> Source:
+    def get_relevant_source(self, parents: list[Parent], answer: str) -> Source:
         texts = [parent.text for parent in parents]
         _ = ["entailment", "neutral", "contradiction"]
         
         e_scores = []
         for t in texts:
-            inputs = self.tokenizer(t, model_answer, truncation=True, return_tensors="pt").to(self.device)
+            inputs = self.tokenizer(t, answer, truncation=True, return_tensors="pt").to(self.device)
             with torch.no_grad():
                 output = self.model(**inputs)
             
