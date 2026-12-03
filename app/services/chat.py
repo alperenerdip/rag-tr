@@ -3,7 +3,7 @@ import logging
 from openai import OpenAI
 from app.prompts import chat
 from app.config import Settings
-from app.domain import Parent, Source
+from app.domain import Parent, Source, Child
 from app.services.nli import NLIService
 from dataclasses import dataclass, asdict
 from app.services.retrieval import Retriever
@@ -29,7 +29,7 @@ class ModelResult:
     answer: str
     input_token: int
     output_token: int
-    tool_parents: list[Parent] | None = None
+    tool_children: list[Child] | None = None
     tool_arg: dict | None = None
 
 class ChatService:
@@ -122,7 +122,7 @@ class ChatService:
                 answer=final_response.output_parsed.answer,
                 input_token=final_response.usage.input_tokens,
                 output_token=final_response.usage.output_tokens,
-                tool_parents=tool_parents,
+                tool_children=tool_rets,
                 tool_arg=arg
             )
 
@@ -153,8 +153,9 @@ class ChatService:
                 case ModelResult():
                     input_tokens, output_tokens = out.input_token, out.output_token
                     answer = out.answer
-                    source = self.nlis.get_relevant_source(out.tool_parents, answer) if out.tool_parents else None
-                        
+                    pid = self.nlis.get_relevant_pid(out.tool_children, answer) if out.tool_children else None
+                    relevant_parent = self.parent_store.get_parents(pid)[0]
+                    source = Source(file_name=relevant_parent.source, headings=relevant_parent.headings)
                     yield FinalEvent(answer, source)
         
         try:

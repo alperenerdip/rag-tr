@@ -1,6 +1,6 @@
 import torch
 from app.ml.models import NLIModel
-from app.domain import Parent, Source
+from app.domain import Child
 
 class NLIService():
     def __init__(self, nlim: NLIModel):
@@ -8,8 +8,8 @@ class NLIService():
         self.model = nlim.model
         self.tokenizer = nlim.tokenizer
 
-    def get_relevant_source(self, parents: list[Parent], answer: str) -> Source:
-        texts = [parent.text for parent in parents]
+    def get_relevant_pid(self, children: list[Child], answer: str) -> str:
+        texts = [child.text for child in children]
         _ = ["entailment", "neutral", "contradiction"]
         
         e_scores = []
@@ -24,7 +24,6 @@ class NLIService():
             
         max_e_idx = e_scores.index(max(e_scores))
         
-        parent = parents[max_e_idx]
-        source = Source(parent.source, parent.headings)
+        parent_id = children[max_e_idx].parent_id
         
-        return source
+        return parent_id
