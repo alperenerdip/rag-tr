@@ -1,5 +1,5 @@
 import os
-from evaluation.datas.test_data import test_X, test_y
+from evaluation.datasets.test_data import test_X, test_y
 from tqdm import tqdm
 from app.api.deps import get_retriever
 from app.api.routes.retrieval import Query
