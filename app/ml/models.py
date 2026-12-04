@@ -1,4 +1,5 @@
 import torch
+import logging
 from dataclasses import dataclass
 from fastembed import TextEmbedding, SparseTextEmbedding
 from fastembed.rerank.cross_encoder import TextCrossEncoder
@@ -8,6 +9,8 @@ from docling_core.transforms.chunker.tokenizer.huggingface import HuggingFaceTok
 from semchunk import semchunk, Chunker
 from app.config import Settings
 from fastembed.common.model_description import PoolingType, ModelSource
+logger = logging.getLogger(__name__)
+logger.setLevel(logging.INFO)
 
 @dataclass(frozen=True)
 class MLModels:
@@ -55,7 +58,8 @@ def build_chunkings(config: Settings) -> Chunkings:
 
 def build_nli(config: Settings) -> NLIModel:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    print("Device:", device)
+    dev = str(device)
+    logger.info("Device: %s", dev)
     
     model = AutoModelForSequenceClassification.from_pretrained(config.nli_model_id).to(device)
     model.eval()

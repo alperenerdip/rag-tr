@@ -1,5 +1,3 @@
-import json
-import logging
 from dataclasses import asdict
 from app.api.schemas import Chat
 from fastapi import APIRouter, Depends

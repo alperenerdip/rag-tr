@@ -19,6 +19,10 @@ class Settings(BaseSettings):
     sparse_model_id: str = "Qdrant/bm25"
     reranker_model_id: str = "jinaai/jina-reranker-v2-base-multilingual"
     nli_model_id: str = "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli"
+    dense_limit: int = 7
+    sparse_limit: int = 7
+    query_limit: int = 5
+    return_limit: int = 3
     parent_max_tokens: int = 1024
     child_max_tokens: int = 316
     max_file_number: int = 10

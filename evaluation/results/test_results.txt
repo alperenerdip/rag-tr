@@ -15,3 +15,21 @@ Recall: %95.03
 Precision: %40.82
 F1 (macro): %55.82
 
+============================== EVALUATION RESULTS - 13/13 ÖRNEK ==============================
+Average Parent k: 2.69
+Recall: %92.31
+Hit Rate: %100.0
+MRR: 0.96
+
+######## CURRENT CONFIG ########
+Embed Dim: 384
+Dense Model: intfloat/multilingual-e5-small
+Sparse Model: Qdrant/bm25
+Reranker Model: jinaai/jina-reranker-v2-base-multilingual
+Dense Limit: 7
+Sparse Limit: 7
+Query Limit: 5
+Return Limit (child k): 3
+Parent Max Tokens: 1024
+Child Max Tokens: 316
+

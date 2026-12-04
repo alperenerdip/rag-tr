@@ -1,19 +1,20 @@
+import logging
 import app.ml.models as mlm
-from app.config import Settings
-from phoenix.otel import register
 from redis import Redis
 from openai import OpenAI
+from app.config import Settings
+from phoenix.otel import register
 from contextlib import ExitStack
 from dataclasses import dataclass
 from qdrant_client import QdrantClient
 from app.services.nli import NLIService
+from app.stores.log_store import LogStore
 from app.services.chat import ChatService
 from app.services.retrieval import Retriever
 from app.stores.rate_limiter import RateLimiter
 from app.stores.parent_store import ParentStore
 from app.services.ingest import IngestionService
 from app.stores.session_store import SessionStore
-from app.stores.log_store import LogStore
 from docling.document_converter import DocumentConverter
 
 @dataclass(frozen=True)
@@ -42,7 +43,9 @@ def build_container(config: Settings, stack: ExitStack) -> Container:
             endpoint=config.phoenix_collector_endpoint
         )
         stack.callback(provider.shutdown)
-    
+        
+    logging.basicConfig(format='%(asctime)s %(name)s %(levelname)s: %(message)s', datefmt="%Y-%m-%d %H:%M")
+
     r = stack.enter_context(Redis.from_url(config.r_url, decode_responses=True))
     
     q_client = QdrantClient(url=config.q_url)
@@ -54,7 +57,7 @@ def build_container(config: Settings, stack: ExitStack) -> Container:
     chunkings = mlm.build_chunkings(config)
     nli = mlm.build_nli(config)
     
-    retriever = Retriever(models=models, q_client=q_client, collection_name=config.collection_name)
+    retriever = Retriever(config=config, models=models, q_client=q_client)
     parent_store = ParentStore(r)
     converter = DocumentConverter(show_progress=True)
     ingestion_service = IngestionService(config=config, models=models, chunkings=chunkings, client=q_client, converter=converter, ps=parent_store)
