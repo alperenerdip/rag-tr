@@ -6,11 +6,11 @@ Türkçe dokümanlar üzerinde soru-cevap yapan bir RAG (Retrieval-Augmented Gen
 
 | Özellik | Açıklama | Kullanılan araç |
 |---|---|---|
-| Doküman işleme | PDF, DOCX, PPTX ve XLSX dosyalarını parçalara ayırıp indeksler | Docling |
+| Doküman işleme | Belirlenen formattaki dosyaları parçalara ayırıp indeksler | Docling |
 | Hibrit arama | Dense ve sparse vektörlerle arama, RRF ile birleştirme | Qdrant, FastEmbed |
 | Reranking | Bulunan parçaları sorguya göre yeniden sıralar | Jina Reranker |
 | Kaynak tespiti (NLI) | Natural Language Inference ile yanıtı en güçlü destekleyen (entailment) parçayı bulur ve kaynak dosya ile başlığı gösterir | mDeBERTa (MNLI/XNLI) |
-| Streaming | Yanıtı SSE ile parça parça iletir | FastAPI |
+| Streaming | Yanıtı SSE ile token token iletir | FastAPI |
 | Oturum ve limitler | Sohbet geçmişi, token limiti ve rate limit | Redis |
 | Tracing | LLM çağrılarını izler | Phoenix |
 
@@ -50,10 +50,10 @@ Türkçe dokümanlar üzerinde soru-cevap yapan bir RAG (Retrieval-Augmented Gen
 | Endpoint | Açıklama |
 |---|---|
 | `POST /ingest` | Dosya yükler ve indeksler |
-| `POST /retrieve` | Sorguya en uygun parçaları döndürür |
-| `POST /chat` | Sohbet yanıtını SSE ile akıtır |
+| `POST /retrieve` | Sorguya en uygun parçaları (child) döndürür |
+| `POST /chat` | Streaming ile sohbet |
 
-## CLI ile sohbet
+## CLI üzerinden inference
 
 ```bash
 python -m cli.chat_client
@@ -64,16 +64,15 @@ python -m cli.chat_client
 
 ## Evaluation
 
-Retrieval kalitesi 396 soruluk etiketli bir veri seti üzerinde ölçüldü. Her soru için doğru `parent_id`'ler bellidir.
+Retrieval kalitesi 416 soruluk etiketli bir veri seti üzerinde ölçüldü.
 
-| Deney | Avg. k | Recall | Precision | F1 |
+| Deney | Avg. k | Recall | Hit Rate | MRR |
 |---|---|---|---|---|
-| Parent-child | 2.64 | %94.95 | %40.82 | %55.77 |
-| + Query-passage prefixleri | 2.63 | %95.03 | %40.82 | %55.82 |
+| Parent-child | 2.62 | %82.33 | %83.89 | 0.81 |
 
-> Soru seti Claude Sonnet 5.5 modeli ile hazırlandı. Yalnızca retrieval ölçülür, LLM yanıtı ve NLI kaynak tespiti bu değerlendirmeye dahil değildir.
+> Soru setinin büyük bölümü Claude Sonnet 5.5 ile hazırlandı. Yalnızca retrieval ölçülür, LLM yanıtı ve NLI kaynak tespiti bu değerlendirmeye dahil değildir.
 
-Evaluation aşamasında kullanılan belgeler:
+Kullanılan belgeler:
 
 - [Anayasa Mahkemesi İçtüzüğü](https://www.mevzuat.gov.tr/MevzuatMetin/17.5.1.pdf)
 - [Organ Nakli Hizmetleri Yönetmeliği](https://www.mevzuat.gov.tr/MevzuatMetin/yonetmelik/7.5.39872.pdf)
