@@ -12,7 +12,6 @@ Türkçe dokümanlar üzerinde soru-cevap yapan bir RAG (Retrieval-Augmented Gen
 | Kaynak tespiti (NLI) | Natural Language Inference ile yanıtı en güçlü destekleyen (entailment) parçayı bulur ve kaynak dosya ile başlığı gösterir | mDeBERTa (MNLI/XNLI) |
 | Streaming | Yanıtı SSE ile token token iletir | FastAPI |
 | Oturum ve limitler | Sohbet geçmişi, token limiti ve rate limit | Redis |
-| Tracing | LLM çağrılarını izler | Phoenix |
 
 ## Kurulum
 
@@ -33,7 +32,7 @@ Türkçe dokümanlar üzerinde soru-cevap yapan bir RAG (Retrieval-Augmented Gen
    P_PORT=6006
    ```
 
-3. Qdrant, Redis ve Phoenix'i başlatın:
+3. Qdrant ve Redis'i başlatın:
 
    ```bash
    docker compose up -d

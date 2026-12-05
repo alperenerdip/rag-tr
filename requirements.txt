@@ -11,5 +11,3 @@ httpx-sse
 rich
 transformers
 semchunk
-arize-phoenix-otel
-openinference-instrumentation-openai

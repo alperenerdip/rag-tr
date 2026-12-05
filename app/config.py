@@ -5,7 +5,6 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     openai_api_key: SecretStr
-    phoenix_collector_endpoint: str = "http://localhost:6006/v1/traces"
     q_url: str = "http://localhost:6333"
     r_url: str = "redis://localhost:6379/0"
     collection_name: str
@@ -28,5 +27,4 @@ class Settings(BaseSettings):
     max_file_number: int = 10
     max_file_size_mb: int = 10
     supported_files: set[str] = {".pdf", ".pptx", ".docx", ".xlsx"}
-    tracing_enabled: bool = False
     log_dir: str
