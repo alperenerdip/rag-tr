@@ -1,5 +1,4 @@
 import logging
-from io import BytesIO
 from typing import Annotated
 from app.api.deps import get_ingestion_service
 from app.services.ingest import IngestValidationError
@@ -13,7 +12,7 @@ def ingest(files: Annotated[list[UploadFile], File()], ingestion: IngestionServi
     try:
         fileList = []
         for file in files:
-            fileList.append(FFile(file.filename, BytesIO(file.file.read())))
+            fileList.append(FFile(file.filename, file.file))
 
         results = ingestion.ingest(fileList)
             

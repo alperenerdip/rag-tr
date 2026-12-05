@@ -16,7 +16,7 @@ logger.setLevel(logging.INFO)
 @dataclass
 class FFile:
     name: str
-    data: BytesIO
+    data: BinaryIO
 
 @dataclass
 class Rejected:
@@ -77,16 +77,21 @@ class IngestionService:
             raise IngestValidationError(f"Bir istekte maksimum {self.config.max_file_number} adet dosya gönderilmeli!")
 
         rejected, accepted = [], []
-
+        
         for file in files:
             file_extension = os.path.splitext(file.name)[1]
-            file_size = file.data.getbuffer().nbytes
-
+            
+            file.data.seek(0,2)
+            file_size = file.data.tell()
+            file.data.seek(0)
+            
             if (int(file_size / (1024*1024))) >= self.config.max_file_size_mb:
                 rejected.append(Rejected(name=file.name, reason=f"{self.config.max_file_size_mb}MB ve üzeri dosya boyutu."))
+                file.data.close()
 
             elif (file_extension.lower()) not in self.config.supported_files:
                 rejected.append(Rejected(name=file.name, reason="Desteklenmeyen dosya türü."))
+                file.data.close()
 
             else:
                 accepted.append(file)
@@ -94,17 +99,20 @@ class IngestionService:
         return ValidationResult(accepted, rejected)
 
     def _ingest_file(self, file: FFile):
-        self._check_collection()
         data = self._convert(file)
         parents, children = self._chunk(data, file.name)
         points = self._embed(children)
         self._store(parents, points)
 
     def _convert(self, file: FFile):
-        doc = DocumentStream(name=file.name, stream=file.data)
-        data = self.converter.convert(doc).document
-
-        return data
+        try:
+            byte_data = BytesIO(file.data.read())
+            doc = DocumentStream(name=file.name, stream=byte_data)
+            data = self.converter.convert(doc).document
+            return data
+        
+        finally:
+            byte_data.close()
 
     def _chunk(self, data, source):
         parents, children = [], []
@@ -155,14 +163,13 @@ class IngestionService:
         return points
 
     def _store(self, parents: list[Parent], points: list) -> None:
-        for p in parents:
-            self.ps.save_parent(p)
+        
+        self.ps.save_parent(parents)
 
         self.client.upsert(
             collection_name=self.config.collection_name,
             points=points
         )
-
 
     def ingest(self, files: list[FFile]) -> IngestResult:
         ffiles = self._validate(files)

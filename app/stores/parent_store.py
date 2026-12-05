@@ -1,5 +1,8 @@
+import logging
 from app.domain import Parent
 from redis import Redis
+logger = logging.getLogger(__name__)
+logger.setLevel(logging.INFO)
 
 class ParentStore:
     def __init__(self, r: Redis):
@@ -8,12 +11,17 @@ class ParentStore:
     def _key(self, parent_id: str) -> str:
         return f"parent:{parent_id}"
         
-    def save_parent(self, parent: Parent):
-        key = self._key(parent.id)
-        head = " | ".join(parent.headings)
+    def save_parent(self, parents: list[Parent]) -> None:
+        p = self.r.pipeline()
         
-        self.r.hset(key, mapping={"text": parent.text, "headings": head, "source": parent.source, "chunk_no": parent.chunk_no})
+        for parent in parents:
+            key = self._key(parent.id)
+            head = " | ".join(parent.headings)
+            p.hset(key, mapping={"text": parent.text, "headings": head, "source": parent.source, "chunk_no": parent.chunk_no})
     
+        pe = p.execute()
+        logger.info("%d adet parent Redis'e eklendi.", len(pe))
+        
     def get_parents(self, parent_ids: list[str]) -> list[Parent] | None:
         unique_ids = dict.fromkeys(parent_ids)
         
