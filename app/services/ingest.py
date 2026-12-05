@@ -9,7 +9,8 @@ from app.config import Settings
 from qdrant_client import QdrantClient, models
 from app.ml.models import MLModels, Chunkings
 from app.stores.parent_store import ParentStore
-from docling.document_converter import DocumentConverter, DocumentStream
+from docling_core.types.io import DocumentStream
+from docling.document_converter import DocumentConverter
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
 
@@ -105,14 +106,10 @@ class IngestionService:
         self._store(parents, points)
 
     def _convert(self, file: FFile):
-        try:
             byte_data = BytesIO(file.data.read())
             doc = DocumentStream(name=file.name, stream=byte_data)
             data = self.converter.convert(doc).document
             return data
-        
-        finally:
-            byte_data.close()
 
     def _chunk(self, data, source):
         parents, children = [], []

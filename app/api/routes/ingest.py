@@ -12,7 +12,8 @@ def ingest(files: Annotated[list[UploadFile], File()], ingestion: IngestionServi
     try:
         fileList = []
         for file in files:
-            fileList.append(FFile(file.filename, file.file))
+            file_name = file.filename or ""
+            fileList.append(FFile(file_name, file.file))
 
         results = ingestion.ingest(fileList)
             

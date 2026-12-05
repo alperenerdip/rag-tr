@@ -9,12 +9,12 @@ class Settings(BaseSettings):
     r_url: str = "redis://localhost:6379/0"
     collection_name: str
     llm_model: str = "gpt-6-luna"
-    embed_dim: int = 384
+    embed_dim: int = 768
     session_ttl_seconds: int = 3600
     rate_limit_per_min: int = 5
     rate_expire_sec: int = 60
     token_limit_per_session: int = 20000
-    dense_model_id: str = "intfloat/multilingual-e5-small"
+    dense_model_id: str = "intfloat/multilingual-e5-base"
     sparse_model_id: str = "Qdrant/bm25"
     reranker_model_id: str = "jinaai/jina-reranker-v2-base-multilingual"
     nli_model_id: str = "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli"

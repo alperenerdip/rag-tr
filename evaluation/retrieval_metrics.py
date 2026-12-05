@@ -1,11 +1,12 @@
 import os
 from tqdm import tqdm
-from dataclasses import dataclass
 from app.domain import Child
+from datetime import datetime
+from app.config import Settings
+from dataclasses import dataclass
+from app.ml.models import build_models
 from qdrant_client import QdrantClient
 from app.services.retrieval import Retriever
-from app.ml.models import build_models
-from app.config import Settings
 from evaluation.datasets.test_data import test_X, test_y, test_A, test_b
 
 TEST = False
@@ -27,6 +28,7 @@ class Metrics:
 
 @dataclass
 class AvgMetrics:
+    avg_duration: float
     avg_k: float
     avg_recall: float
     avg_hit_rate: float
@@ -70,7 +72,7 @@ def calc(result: Result):
     
     return Metrics(k, recall, hit_rate, mrr)
 
-def merge_results(metrics: list[Metrics], n: int):
+def merge_results(metrics: list[Metrics], n: int, total_duration):
     total_k = total_recall = total_hit_rate = total_mrr = 0
     
     for m in metrics:
@@ -79,17 +81,19 @@ def merge_results(metrics: list[Metrics], n: int):
         total_hit_rate += m.hit_rate
         total_mrr += m.mrr
     
+    avg_duration = total_duration / n
     avg_k = round(total_k / n, 2)
     avg_recall = round((total_recall / n)*100, 2)
     avg_hit_rate = round((total_hit_rate / n)*100, 2)
     avg_mrr = round(total_mrr / n, 2)
 
-    return AvgMetrics(avg_k, avg_recall, avg_hit_rate, avg_mrr)
+    return AvgMetrics(avg_duration, avg_k, avg_recall, avg_hit_rate, avg_mrr)
 
 def save_results(config: Settings, a: AvgMetrics, n: int):
     os.makedirs("evaluation/results", exist_ok=True)
     with open("evaluation/results/test_results.txt", "a", encoding="utf-8") as f:
         f.write(f"============================== EVALUATION RESULTS - {n} ÖRNEK ==============================\n")
+        f.write(f"Average Duration: {a.avg_duration:.4f}s\n")
         f.write(f"Average Parent k: {a.avg_k}\n")
         f.write(f"Recall: %{a.avg_recall}\n")
         f.write(f"Hit Rate: %{a.avg_hit_rate}\n")
@@ -110,7 +114,7 @@ def save_results(config: Settings, a: AvgMetrics, n: int):
 
 def main():
     validate()
-    
+    start = datetime.now()
     try:
         config = Settings()
         q_client = QdrantClient(url=config.q_url)
@@ -126,7 +130,8 @@ def main():
             i += 1
             metrics_list.append(calc(m))
         
-        merged_results = merge_results(metrics_list, i)
+        total_duration = datetime.now() - start
+        merged_results = merge_results(metrics_list, i, total_duration.total_seconds())
         save_results(config, merged_results, i)
         
     except Exception as e:
