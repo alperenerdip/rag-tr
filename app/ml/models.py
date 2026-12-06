@@ -31,16 +31,24 @@ class NLIModel:
     model: PreTrainedModel
     tokenizer: PreTrainedTokenizerBase
     
-def build_models(config: Settings) -> MLModels:
+def check_embed_model(config: Settings) -> bool:
+    model_list = TextEmbedding.list_supported_models()
+    for d in model_list:
+        if d["model"].lower() == config.dense_model_id:
+            return True
+        
+    return False
     
-    TextEmbedding.add_custom_model(
-        model=config.dense_model_id,
-        pooling=PoolingType.MEAN,
-        normalization=True,
-        sources=ModelSource(hf=config.dense_model_id),
-        dim=config.embed_dim,
-        model_file="onnx/model.onnx",
-    )
+def build_models(config: Settings) -> MLModels:
+    if not check_embed_model(config):
+        TextEmbedding.add_custom_model(
+            model=config.dense_model_id,
+            pooling=PoolingType.MEAN,
+            normalization=True,
+            sources=ModelSource(hf=config.dense_model_id),
+            dim=config.embed_dim,
+            model_file="onnx/model.onnx",
+        )
 
     dense_model = TextEmbedding(config.dense_model_id)
     sparse_model = SparseTextEmbedding(config.sparse_model_id)

@@ -1,4 +1,5 @@
-=========== EVALUATION LLM METRICS RESULTS Toplam 20 örnek ===========
-Faithfulness: %96.45
-Correctness : %96.65
+=========== EVALUATION LLM & NLI METRICS RESULTS - 20 Örnek ===========
+Faithfulness: %97.2
+Correctness: %98.25
+NLI Success Rate: %50.0
 
