@@ -1,0 +1,4 @@
+=========== EVALUATION LLM METRICS RESULTS Toplam 20 örnek ===========
+Faithfulness: %96.45
+Correctness : %96.65
+
