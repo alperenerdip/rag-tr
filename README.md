@@ -1,6 +1,6 @@
 # rag-tr
 
-Türkçe dokümanlar üzerinde soru-cevap yapan bir RAG (Retrieval-Augmented Generation) servisi.
+Türkçe dokümanlar üzerinde soru-cevap yapan bir RAG servisi.
 
 ## Özellikler
 
@@ -29,7 +29,6 @@ Türkçe dokümanlar üzerinde soru-cevap yapan bir RAG (Retrieval-Augmented Gen
    LOG_DIR=logs
    Q_PORT=6333
    R_PORT=6379
-   P_PORT=6006
    ```
 
 3. Qdrant ve Redis'i başlatın:
@@ -68,6 +67,7 @@ Retrieval kalitesi 416 soruluk etiketli bir veri seti üzerinde ölçüldü.
 | Deney | Avg. k | Recall | Hit Rate | MRR |
 |---|---|---|---|---|
 | Parent-child | 2.62 | %82.33 | %83.89 | 0.81 |
+| + Model yükseltildi | 2.62 | %83.13 | %84.62 | 0.82 |
 
 > Soru setinin büyük bölümü Claude Sonnet 5.5 ile hazırlandı. Yalnızca retrieval ölçülür, LLM yanıtı ve NLI kaynak tespiti bu değerlendirmeye dahil değildir.
 
