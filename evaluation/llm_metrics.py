@@ -1,9 +1,9 @@
 import os
 import json
-from dotenv import load_dotenv
 from redis import Redis
-from dataclasses import dataclass
 from openai import OpenAI
+from dotenv import load_dotenv
+from dataclasses import dataclass
 from pydantic import BaseModel, Field
 from evaluation.datasets.test_data import test_A, test_b
 load_dotenv()
