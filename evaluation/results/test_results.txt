@@ -35,3 +35,22 @@ Return Limit (child k): 3
 Parent Max Tokens: 1024
 Child Max Tokens: 316
 
+============================== EVALUATION RESULTS - 416 ÖRNEK ==============================
+Average Duration: 1.4365s
+Average Parent k: 2.61
+Recall: %83.69
+Hit Rate: %85.58
+MRR: 0.83
+
+######## CURRENT CONFIG ########
+Embed Dim: 768
+Dense Model: intfloat/multilingual-e5-base
+Sparse Model: Qdrant/bm25
+Reranker Model: jinaai/jina-reranker-v2-base-multilingual
+Dense Limit: 10
+Sparse Limit: 10
+Query Limit: 7
+Return Limit (child k): 3
+Parent Max Tokens: 1024
+Child Max Tokens: 316
+
