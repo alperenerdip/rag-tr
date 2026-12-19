@@ -1,19 +1,25 @@
+import re
 import json
 import logging
-from datetime import datetime
+import unicodedata
+
 from openai import OpenAI
+from rapidfuzz import fuzz
+from datetime import datetime
+from dataclasses import dataclass, asdict
+
 from app.prompts import chat
 from app.config import Settings
-from app.domain import  Source, Child, Log
-from app.services.nli import NLIService
-from dataclasses import dataclass, asdict
+from app.domain import  Source, Chunk, Log
 from app.services.retrieval import Retriever
 from app.stores.rate_limiter import RateLimiter
-from app.stores.parent_store import ParentStore
 from app.stores.session_store import SessionStore
 from app.stores.log_store import LogStore
+
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
+
+FUZZY_SCORE_THRESHOLD = 92.0
 
 @dataclass
 class TokenEvent:
@@ -31,19 +37,47 @@ class FinalEvent:
 @dataclass
 class ModelResult:
     answer: str
+    is_source: bool
     input_token: int
     output_token: int
-    tool_children: list[Child] | None = None
+    tool_outputs: list[Chunk] | None = None
     tool_arg: dict | None = None
+    quotes: list[str] | None = None
+
+_TR_CHARS = str.maketrans({"I": "ı", "İ": "i", "Â": "a", "â": "a", "Î": "i", "î": "i", "Û": "u", "û": "u"})
+
+def normalize(text: str) -> str:
+    text = unicodedata.normalize("NFC", text)
+    text = re.sub(r"(\w)-[ \t]*\n[ \t]*(\w)", r"\1\2", text)
+    text = re.sub(r"(?m)^[ \t]*[-•*]+[ \t]+", " ", text)
+    text = re.sub(r"[\"'“”‘’`#|*_]", " ", text)     
+    text = text.translate(_TR_CHARS).lower()
+    
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def citation(quote: str, chunks: list[Chunk]) -> Source | None:
+    norm_quote = normalize(quote)
+    
+    for chunk in chunks:
+        norm_chunk_text = normalize(chunk.text)
+        if norm_quote in norm_chunk_text:
+            return Source(chunk.source, chunk.headings)
+
+        fuzz_score = fuzz.partial_ratio_alignment(norm_quote, norm_chunk_text).score
+        
+        if fuzz_score >= FUZZY_SCORE_THRESHOLD:
+            return Source(chunk.source, chunk.headings)
+    
+    return None
+    
 
 class ChatService:
-    def __init__(self, config: Settings, client: OpenAI, ps: ParentStore, ss: SessionStore, retriever: Retriever, nlis: NLIService, rl: RateLimiter, ls: LogStore):
+    def __init__(self, config: Settings, client: OpenAI, ss: SessionStore, retriever: Retriever, rl: RateLimiter, ls: LogStore):
         self.config = config
         self.client = client
-        self.parent_store = ps
         self.session_store = ss
         self.retriever = retriever
-        self.nlis = nlis
         self.rate_limiter = rl
         self.log_store = ls
 
@@ -57,19 +91,22 @@ class ChatService:
 
         return input
 
-    def _model_call(self, input_list):
+    @staticmethod
+    def model_call(client: OpenAI, model: str, retriever: Retriever, input_list):
         tool_rets, fco = [], []
         arg = None
         final_response = None
         tool_needed = False
         try:
-            with self.client.responses.stream(
-                model=self.config.llm_model,
+            with client.responses.stream(
+                model=model,
                 tools=chat.tools,
                 instructions=chat.instruction_1,
                 input=input_list,
                 text_format=chat.Answer,
                 store=False,
+                reasoning={"effort": "none"},
+                temperature=0.0,
                 truncation="auto"
             ) as stream:
                 new_list = []
@@ -93,21 +130,21 @@ class ChatService:
                                     tool_needed = True
                                     call_id = item.call_id
                                     arg = json.loads(item.arguments)
-                                    tool_rets = self.retriever.retrieve(**arg)
-                                    parent_ids = [c.parent_id for c in tool_rets]
-                                    tool_parents = self.parent_store.get_parents(parent_ids)
-                                    tool_results = json.dumps([asdict(tp) for tp in tool_parents], ensure_ascii=False)
+                                    tool_rets = retriever.retrieve(**arg)
+                                    tool_results = json.dumps([asdict(tr) for tr in tool_rets], ensure_ascii=False)
                                     fco = [{"type": "function_call_output", "call_id": call_id, "output": tool_results}]
                             input_list += new_list + fco
 
             final_response = stream.get_final_response()
             if tool_needed:
-                with self.client.responses.stream(
-                    model=self.config.llm_model,
+                with client.responses.stream(
+                    model=model,
                     instructions=chat.instruction_2,
                     input=input_list,
                     text_format=chat.Answer,
                     store=False,
+                    reasoning={"effort": "none"},
+                    temperature=0.0,
                     truncation="auto"
                     ) as stream:
                         for event in stream:
@@ -125,10 +162,12 @@ class ChatService:
 
             yield ModelResult(
                 answer=final_response.output_parsed.answer,
+                is_source=final_response.output_parsed.is_source,
                 input_token=final_response.usage.input_tokens,
                 output_token=final_response.usage.output_tokens,
-                tool_children=tool_rets,
-                tool_arg=arg
+                tool_outputs=tool_rets,
+                tool_arg=arg,
+                quotes=final_response.output_parsed.quotes
             )
 
         except Exception:
@@ -146,7 +185,7 @@ class ChatService:
     def chat(self, session_id: str, user_name: str, prompt: str):
         input_list = self._generate_input(session_id, prompt)
         arg, tool_rets, source = None, None, None
-        response = self._model_call(input_list)
+        response = self.model_call(self.client, self.config.llm_model, self.retriever, input_list)
         for out in response:
             match out:
                 case TokenEvent():
@@ -158,14 +197,17 @@ class ChatService:
                 case ModelResult():
                     input_tokens, output_tokens = out.input_token, out.output_token
                     answer = out.answer
-                    if out.tool_children:
+                    source = None
+                    if out.tool_outputs:
                         arg = out.tool_arg
-                        tool_rets = out.tool_children
-                        pid = self.nlis.get_relevant_pid(tool_rets, answer)
-                        if pid:
-                            relevant_parent = self.parent_store.get_parents([pid])[0]
-                            source = Source(file_name=relevant_parent.source, headings=relevant_parent.headings)
-                            yield FinalEvent(answer, source)
+                        tool_rets = out.tool_outputs
+                        for q in out.quotes:
+                            source = citation(q, tool_rets)
+                            if source:
+                                break
+                            
+                        yield FinalEvent(answer, source)
+                        
                     else:
                         yield FinalEvent(answer)
 

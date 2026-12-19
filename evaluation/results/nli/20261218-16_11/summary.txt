@@ -1,0 +1,8 @@
+===================== NLI EVALUATION OZET - 38 ORNEK =====================
+Kaynak gösterme oranı: 100.00% - (38/38)
+Hit rate: 73.68% - (28/38)
+Average Latency: 0.08s
+Cevabı olmayan soruda kaynak gösterimi: - (0/0)
+Cevabı olmayan soruda kaynak gösterilenlerin ID'leri: []
+Cevabı olan ama bulunamayan (threshold'a takılmış olabilir) örneklerin ID'leri: []
+

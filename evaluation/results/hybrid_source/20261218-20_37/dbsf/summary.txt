@@ -1,0 +1,8 @@
+===================== DBSF SOURCE EVALUATION OZET - 38 ORNEK =====================
+Kaynak gösterme oranı: 100.00% - (38/38)
+Hit rate: 94.74% - (36/38)
+Average Latency: 0.08s
+Cevabı olmayan soruda kaynak gösterimi: - (0/0)
+Cevabı olmayan soruda kaynak gösterilenlerin ID'leri: []
+Cevabı olan ama bulunamayan örneklerin ID'leri: []
+

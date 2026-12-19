@@ -1,0 +1,45 @@
+==================== QUOTE EVALUATION ÖZETİ: 20261218-212123 ====================
+Örnek sayısı: 3
+Hata alan örnekler (0): []
+
+## Üretim
+Correctness (cevaplanabilir, uçtan uca): %100.0 (3/3)
+Correctness (kanıt bağlamdayken): %100.0 (3/3)
+Doğru reddetme (cevapsız sorular): - (0/0)
+Faithfulness ortalaması: 1.000 (n=3)
+Desteklenmeyen iddia içeren yanıtlar: []
+
+## Alıntı doğrulama
+Toplam alıntı: 4 | Ortalama alıntı/yanıt: 1.333 (n=3)
+Doğrulanan alıntı: %100.0 (4/4)
+  exact: 4 | fuzzy (>= 90.0): 0 | eşleşmeyen: 0 | çok kısa: 0
+Fuzzy eşleşme skor ortalaması: - (n=0)
+Doğrulanamayan alıntı içeren örnekler (uydurma alıntı sinyali): []
+Çok kısa alıntı içeren örnekler: []
+
+## Quote kaynak tespiti
+Kaynak gösterme oranı (cevaplanabilir): %100.0 (3/3)
+Doğru kaynak, tek chunk (gösterilenler içinde): %100.0 (3/3)
+Doğru kaynak, alıntılanan herhangi bir chunk: %100.0 (3/3)
+Cümle seviyesinde hit (alıntı = kanıt cümlesi): %66.7 (2/3)
+Hedef senaryo (kanıt bağlamda + cevap doğru) doğru kaynak: %100.0 (3/3)
+Hedef senaryoda yanlış kaynak gösterilenler: []
+Fuzzy eşleşme ile kurtarılan örnekler (0): []
+Cevaplanabilir ama kaynak gösterilemeyenler: []
+Cevapsız soruda kaynak gösterdi: - (0/0)
+Cevapsız soruda kaynak gösterilenlerin ID'leri: []
+is_source=False ama doğrulanmış alıntı var: []
+Alıntı desteği ortalaması (alıntılar cevabı destekliyor mu): 1.000 (n=3)
+Alıntıların tam desteklemediği yanıtlar: []
+
+Cevap doğru × Kaynak doğru (kanıt bağlamdayken) (n=3)
+                  kaynak=1    kaynak=0
+  doğru=1                3           0
+  doğru=0                0           0
+  doğru=1, kaynak=0 (cevap doğru ama kaynak yanlış: atıf sorunu): []
+  doğru=0, kaynak=1 (cevap yanlış ama kaynak doğru: üretim sorunu): []
+
+## Gecikme
+Ortalama TTFT: 8.313s (n=3)
+Ortalama model süresi: 8.623s (n=3)
+Ortalama alıntı doğrulama süresi: 0.004s (n=3)

@@ -1,17 +1,10 @@
 from dataclasses import dataclass
 
 @dataclass(frozen=True)
-class Parent:
+class Chunk:
     id: str
     text: str
     headings: list[str]
-    source: str
-    chunk_no: int
-
-@dataclass
-class Child:
-    parent_id: str
-    text: str
     source: str
     chunk_no: int
     
@@ -45,3 +38,4 @@ class RetrieveConfig:
     return_limit: int
     parent_max_tokens: int
     child_max_tokens: int
+    

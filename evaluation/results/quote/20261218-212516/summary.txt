@@ -1,0 +1,45 @@
+==================== QUOTE EVALUATION ÖZETİ: 20261218-212516 ====================
+Örnek sayısı: 56
+Hata alan örnekler (0): []
+
+## Üretim
+Correctness (cevaplanabilir, uçtan uca): %100.0 (38/38)
+Correctness (kanıt bağlamdayken): %100.0 (38/38)
+Doğru reddetme (cevapsız sorular): %94.4 (17/18)
+Faithfulness ortalaması: 0.928 (n=44)
+Desteklenmeyen iddia içeren yanıtlar: [83744, 68351, 47039, 60925, 11112]
+
+## Alıntı doğrulama
+Toplam alıntı: 51 | Ortalama alıntı/yanıt: 0.911 (n=56)
+Doğrulanan alıntı: %100.0 (51/51)
+  exact: 51 | fuzzy (>= 90.0): 0 | eşleşmeyen: 0 | çok kısa: 0
+Fuzzy eşleşme skor ortalaması: - (n=0)
+Doğrulanamayan alıntı içeren örnekler (uydurma alıntı sinyali): []
+Çok kısa alıntı içeren örnekler: []
+
+## Quote kaynak tespiti
+Kaynak gösterme oranı (cevaplanabilir): %100.0 (38/38)
+Doğru kaynak, tek chunk (gösterilenler içinde): %100.0 (38/38)
+Doğru kaynak, alıntılanan herhangi bir chunk: %100.0 (38/38)
+Cümle seviyesinde hit (alıntı = kanıt cümlesi): %97.4 (37/38)
+Hedef senaryo (kanıt bağlamda + cevap doğru) doğru kaynak: %100.0 (38/38)
+Hedef senaryoda yanlış kaynak gösterilenler: []
+Fuzzy eşleşme ile kurtarılan örnekler (0): []
+Cevaplanabilir ama kaynak gösterilemeyenler: []
+Cevapsız soruda kaynak gösterdi: %0.0 (0/18)
+Cevapsız soruda kaynak gösterilenlerin ID'leri: []
+is_source=False ama doğrulanmış alıntı var: []
+Alıntı desteği ortalaması (alıntılar cevabı destekliyor mu): 0.891 (n=38)
+Alıntıların tam desteklemediği yanıtlar: [17654, 59910, 17628, 83744, 68351, 47039, 60925]
+
+Cevap doğru × Kaynak doğru (kanıt bağlamdayken) (n=38)
+                  kaynak=1    kaynak=0
+  doğru=1               38           0
+  doğru=0                0           0
+  doğru=1, kaynak=0 (cevap doğru ama kaynak yanlış: atıf sorunu): []
+  doğru=0, kaynak=1 (cevap yanlış ama kaynak doğru: üretim sorunu): []
+
+## Gecikme
+Ortalama TTFT: 2.939s (n=56)
+Ortalama model süresi: 3.368s (n=56)
+Ortalama alıntı doğrulama süresi: 0.001s (n=56)
