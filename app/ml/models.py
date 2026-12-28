@@ -3,10 +3,9 @@ import logging
 from dataclasses import dataclass
 from fastembed import TextEmbedding, SparseTextEmbedding
 from fastembed.rerank.cross_encoder import TextCrossEncoder
-from transformers import AutoTokenizer, AutoModelForSequenceClassification, PreTrainedModel, PreTrainedTokenizerBase
+from transformers import AutoTokenizer, PreTrainedTokenizerBase
 from docling.chunking import HybridChunker
 from docling_core.transforms.chunker.tokenizer.huggingface import HuggingFaceTokenizer
-from semchunk import semchunk, Chunker
 from app.config import Settings
 from fastembed.common.model_description import PoolingType, ModelSource
 logger = logging.getLogger(__name__)
@@ -20,16 +19,10 @@ class MLModels:
     
 @dataclass(frozen=True)
 class Chunkings:
-    tokenizer: PreTrainedTokenizerBase
-    parent_tokenizer: HuggingFaceTokenizer
-    parent_chunker: HybridChunker
-    child_chunker: Chunker
+    tokenizer_model: PreTrainedTokenizerBase
+    tokenizer: HuggingFaceTokenizer
+    chunker: HybridChunker
 
-@dataclass(frozen=True)
-class NLIModel:
-    device: torch.device
-    model: PreTrainedModel
-    tokenizer: PreTrainedTokenizerBase
     
 def check_embed_model(config: Settings) -> bool:
     model_list = TextEmbedding.list_supported_models()
@@ -57,21 +50,7 @@ def build_models(config: Settings) -> MLModels:
     return MLModels(dense_model=dense_model, sparse_model=sparse_model, reranker_model=reranker_model)
 
 def build_chunkings(config: Settings) -> Chunkings:
-    tokenizer = AutoTokenizer.from_pretrained(config.dense_model_id)
-    parent_tokenizer = HuggingFaceTokenizer(tokenizer=tokenizer, max_tokens=config.parent_max_tokens)
-    parent_chunker = HybridChunker(tokenizer=parent_tokenizer)
-    child_chunker = semchunk.chunkerify(tokenizer, config.child_max_tokens)
-
-    return Chunkings(tokenizer=tokenizer, parent_tokenizer=parent_tokenizer, parent_chunker=parent_chunker, child_chunker=child_chunker)
-
-def build_nli(config: Settings) -> NLIModel:
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    dev = str(device)
-    logger.info("Device: %s", dev)
-    
-    model = AutoModelForSequenceClassification.from_pretrained(config.nli_model_id).to(device)
-    model.eval()
-    
-    tokenizer = AutoTokenizer.from_pretrained(config.nli_model_id)
-    
-    return NLIModel(device=device, model=model, tokenizer=tokenizer)
+    tokenizer_model = AutoTokenizer.from_pretrained(config.dense_model_id)
+    tokenizer = HuggingFaceTokenizer(tokenizer=tokenizer_model, max_tokens=config.max_tokens)
+    chunker = HybridChunker(tokenizer=tokenizer)
+    return Chunkings(tokenizer_model=tokenizer_model, tokenizer=tokenizer, chunker=chunker)

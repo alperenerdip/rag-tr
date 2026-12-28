@@ -4,11 +4,10 @@ import logging
 from io import BytesIO
 from typing import BinaryIO
 from dataclasses import dataclass
-from app.domain import Parent, Child
+from app.domain import Chunk
 from app.config import Settings
 from qdrant_client import QdrantClient, models
 from app.ml.models import MLModels, Chunkings
-from app.stores.parent_store import ParentStore
 from docling_core.types.io import DocumentStream
 from docling.document_converter import DocumentConverter
 logger = logging.getLogger(__name__)
@@ -44,17 +43,15 @@ class IngestValidationError(Exception):
     pass
 
 class IngestionService:
-    def __init__(self, config: Settings, models: MLModels, chunkings: Chunkings, client: QdrantClient, converter: DocumentConverter, ps: ParentStore):
+    def __init__(self, config: Settings, models: MLModels, chunkings: Chunkings, client: QdrantClient, converter: DocumentConverter):
         self.config = config
         self.converter = converter
         self.client = client
         self.dense_model = models.dense_model
         self.sparse_model = models.sparse_model
+        self.tokenizer_model = chunkings.tokenizer_model
         self.tokenizer = chunkings.tokenizer
-        self.parent_tokenizer = chunkings.parent_tokenizer
-        self.parent_chunker = chunkings.parent_chunker
-        self.child_chunker = chunkings.child_chunker
-        self.ps = ps
+        self.chunker = chunkings.chunker
 
     def ensure_collection(self):
         if not self.client.collection_exists(self.config.collection_name):
@@ -73,6 +70,20 @@ class IngestionService:
                 }
             )
 
+    def _save_chunks(self, chunk_list: list[Chunk], file_name: str) -> None:
+        os.makedirs(self.config.chunk_dir, exist_ok=True)
+        file_path = f"{self.config.chunk_dir}/{file_name}.txt"
+        
+        with open(file_path, "a", encoding="utf-8") as f:
+            for chunk in chunk_list:
+                tokens = self.tokenizer_model(chunk.text)
+                token_len = len(tokens["input_ids"])
+                
+                f.write(f"################# CHUNK_NO: {chunk.chunk_no} -- Token Len: {token_len} -- ID: {chunk.id} #################\n")
+                f.write(chunk.text)
+                f.write("\n")
+                f.write("\n")
+                
     def _validate(self, files: list[FFile]) -> ValidationResult:
         if len(files) > self.config.max_file_number:
             raise IngestValidationError(f"Bir istekte maksimum {self.config.max_file_number} adet dosya gönderilmeli!")
@@ -86,7 +97,7 @@ class IngestionService:
             file_size = file.data.tell()
             file.data.seek(0)
             
-            if (int(file_size / (1024*1024))) >= self.config.max_file_size_mb:
+            if file_size >= (self.config.max_file_size_mb * 1024 * 1024):
                 rejected.append(Rejected(name=file.name, reason=f"{self.config.max_file_size_mb}MB ve üzeri dosya boyutu."))
                 file.data.close()
 
@@ -101,9 +112,11 @@ class IngestionService:
 
     def _ingest_file(self, file: FFile):
         data = self._convert(file)
-        parents, children = self._chunk(data, file.name)
-        points = self._embed(children)
-        self._store(parents, points)
+        chunk_list = self._chunk(data, file.name)
+        if self.config.save_chunks:
+            self._save_chunks(chunk_list, file.name)
+        points = self._embed(chunk_list)
+        self._store(points)
 
     def _convert(self, file: FFile):
             byte_data = BytesIO(file.data.read())
@@ -111,36 +124,31 @@ class IngestionService:
             data = self.converter.convert(doc).document
             return data
 
-    def _chunk(self, data, source):
-        parents, children = [], []
-        chunks = list(self.parent_chunker.chunk(data))
+    def _chunk(self, data, file_name: str) -> list[Chunk]:
+        chunks = list(self.chunker.chunk(data))
+        chunk_list = []
         for i, chunk in enumerate(chunks):
             chunk_no = i+1
             headings = chunk.meta.headings
-            text = self.parent_chunker.contextualize(chunk)
-            namespace = source + str(chunk_no)
+            text = self.chunker.contextualize(chunk)
+            namespace = str(chunk_no) + file_name
             uid = str(uuid.uuid3(uuid.NAMESPACE_DNS, namespace))
-            parents.append(Parent(id=uid, text=text, headings=headings, source=source, chunk_no=chunk_no))
+            chunk_list.append(Chunk(id=uid, text=text, headings=headings, source=file_name, chunk_no=chunk_no))
 
-        for parent in parents:
-            child_chunks = self.child_chunker(parent.text)
-            children.extend(Child(parent_id=parent.id, text=cc, source=parent.source, chunk_no=i+1) for i, cc in enumerate(child_chunks))
+        return chunk_list
 
-        return parents, children
-
-    def _embed(self, children: list[Child]) -> list:
+    def _embed(self, chunks: list[Chunk]) -> list:
         passage = f"passage: "
-        texts = [child.text for child in children]
+        texts = [chunk.text for chunk in chunks]
         passage_texts = [passage+text for text in texts]
         embeddings = list(self.dense_model.embed(passage_texts))
         sparse_embeddings = list(self.sparse_model.embed(texts))
 
         points = []
-        for embed, s_embed, child in zip(embeddings, sparse_embeddings, children):
-            namespace = str(child.parent_id) + str(child.chunk_no)
+        for embed, s_embed, chunk in zip(embeddings, sparse_embeddings, chunks):
             points.append(
                 models.PointStruct(
-                    id=str(uuid.uuid3(uuid.NAMESPACE_DNS, namespace)),
+                    id=chunk.id,
                     vector={
                         "dense": embed.tolist(),
                         "sparse": models.SparseVector(
@@ -149,20 +157,17 @@ class IngestionService:
                         )
                     },
                     payload={
-                        "parent_id": child.parent_id,
-                        "text": child.text,
-                        "file_name": child.source,
-                        "chunk_no": child.chunk_no
+                        "text": chunk.text,
+                        "file_name": chunk.source,
+                        "headings": chunk.headings,
+                        "chunk_no": chunk.chunk_no
                     }
                 )
             )
 
         return points
 
-    def _store(self, parents: list[Parent], points: list) -> None:
-        
-        self.ps.save_parent(parents)
-
+    def _store(self, points: list) -> None:
         self.client.upsert(
             collection_name=self.config.collection_name,
             points=points

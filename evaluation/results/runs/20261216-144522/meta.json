@@ -1,0 +1,41 @@
+{
+  "started_at": "2026-12-16T14:45:42",
+  "dataset": "evaluation\\datasets\\dataset.json",
+  "n_examples": 3,
+  "evidence_coverage_threshold": 0.8,
+  "config": {
+    "q_url": "http://localhost:6161",
+    "r_url": "redis://localhost:6379/0",
+    "collection_name": "non-pc-test",
+    "llm_model": "gpt-6-luna",
+    "evaluation_model": "gpt-6.1-terra",
+    "embed_dim": 768,
+    "session_ttl_seconds": 3600,
+    "rate_limit_per_min": 5,
+    "rate_expire_sec": 60,
+    "token_limit_per_session": 20000,
+    "dense_model_id": "intfloat/multilingual-e5-base",
+    "sparse_model_id": "Qdrant/bm25",
+    "reranker_model_id": "jinaai/jina-reranker-v2-base-multilingual",
+    "nli_model_id": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+    "dense_limit": 7,
+    "sparse_limit": 7,
+    "query_limit": 5,
+    "return_limit": 3,
+    "parent_max_tokens": 1024,
+    "child_max_tokens": 316,
+    "max_tokens": 512,
+    "max_file_number": 10,
+    "max_file_size_mb": 10,
+    "supported_files": [
+      ".pptx",
+      ".xlsx",
+      ".pdf",
+      ".docx"
+    ],
+    "log_dir": "C:\\Users\\alper\\Desktop\\rag-tr\\logs",
+    "chunk_dir": "C:\\Users\\alper\\Desktop\\rag-tr\\evaluation\\chunks",
+    "dataset_dir": "C:\\Users\\alper\\Desktop\\rag-tr\\evaluation\\datasets",
+    "save_chunks": true
+  }
+}

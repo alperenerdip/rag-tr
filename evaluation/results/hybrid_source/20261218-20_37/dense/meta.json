@@ -1,0 +1,10 @@
+{
+  "started_at": "20:37",
+  "n_examples": 38,
+  "strategy": "dense",
+  "dense_model": "intfloat/multilingual-e5-base",
+  "sparse_model": "Qdrant/bm25",
+  "reranker_model": "jinaai/jina-reranker-v2-base-multilingual",
+  "max_tokens": 512,
+  "chunk_limit": 3
+}

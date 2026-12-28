@@ -1,0 +1,10 @@
+{
+  "started_at": "20:23",
+  "n_examples": 38,
+  "strategy": "hybrid_rrf_filtered_by_tool_chunk_ids",
+  "dense_model": "intfloat/multilingual-e5-base",
+  "sparse_model": "Qdrant/bm25",
+  "fusion": "rrf",
+  "max_tokens": 512,
+  "chunk_limit": 3
+}

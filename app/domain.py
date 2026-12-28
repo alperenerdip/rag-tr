@@ -1,17 +1,11 @@
+from typing import Literal
 from dataclasses import dataclass
 
 @dataclass(frozen=True)
-class Parent:
+class Chunk:
     id: str
     text: str
     headings: list[str]
-    source: str
-    chunk_no: int
-
-@dataclass
-class Child:
-    parent_id: str
-    text: str
     source: str
     chunk_no: int
     
@@ -22,13 +16,14 @@ class Source:
     
 @dataclass(frozen=True)
 class Log:
+    status: Literal["success", "warning", "error"]
     created_at: str
     session_id: str
     user_name: str
     user_prompt: str
-    input_tokens: int
-    output_tokens: int
-    model_answer: str
+    input_tokens: int | None = None
+    output_tokens: int | None = None
+    model_answer: str | None = None
     model_arg: str | None = None
     tool_retrieves: list | None = None
     source: Source | None = None
@@ -45,3 +40,4 @@ class RetrieveConfig:
     return_limit: int
     parent_max_tokens: int
     child_max_tokens: int
+    

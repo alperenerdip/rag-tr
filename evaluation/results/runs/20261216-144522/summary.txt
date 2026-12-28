@@ -1,0 +1,45 @@
+==================== EVALUATION ÖZETİ: 20261216-144522 ====================
+Örnek sayısı: 3
+Hata alan örnekler (3): [30196, 76804, 55953]
+
+## question: 3 örnek (3 cevaplanabilir)
+Baseline (ham soru) Hit@3: - (0/0) | MRR: - (n=0)
+Tool çağırma oranı: - (0/0)
+Rewrite Hit@3: - (0/0) | MRR: - (n=0)
+
+Baseline × Rewrite (n=0)
+                 rewrite=1   rewrite=0
+  baseline=1             0           0
+  baseline=0             0           0
+  baseline=1, rewrite=0 (rewrite bozdu): []
+  baseline=0, rewrite=1 (rewrite düzeltti): []
+
+## Üretim (tüm tipler)
+Correctness (cevaplanabilir, uçtan uca): - (0/0)
+Correctness (kanıt bağlamdayken): - (0/0)
+Doğru reddetme (cevapsız sorular): - (0/0)
+Faithfulness ortalaması: - (n=0)
+Desteklenmeyen iddia içeren yanıtlar: []
+
+Kanıt bağlamda × Model 'kaynak yeterli' dedi (n=0)
+                 yeterli=1   yeterli=0
+  kanıt=1                0           0
+  kanıt=0                0           0
+  kanıt=1, yeterli=0 (kanıt vardı ama 'yetersiz' dedi): []
+  kanıt=0, yeterli=1 (kanıt yokken 'yeterli' dedi: uydurma riski): []
+
+Kanıt bağlamda × Cevap doğru (n=0)
+                   doğru=1     doğru=0
+  kanıt=1                0           0
+  kanıt=0                0           0
+  kanıt=1, doğru=0 (kanıt vardı ama yanlış: üretim sorunu): []
+  kanıt=0, doğru=1 (kanıt yokken doğru: etiket eksik ya da parametrik bilgi): []
+
+## NLI kaynak tespiti
+Kaynak gösterme oranı (cevaplanabilir): - (0/0)
+Doğru kaynak (gösterilenler içinde): - (0/0)
+Cevapsız soruda kaynak gösterdi: - (0/0)
+
+## Gecikme
+Ortalama TTFT: - (n=0)
+Ortalama NLI süresi: - (n=0)

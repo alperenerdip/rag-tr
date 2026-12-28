@@ -1,0 +1,1238 @@
+[
+    {
+        "id": 30196,
+        "source": "12-_Yapay_zeka_pptx.pdf",
+        "has_answer": true,
+        "expected_answer": "1956",
+        "question_type": "question",
+        "relevant_sentences": [
+            "1956 yılında gerçekleşen Dartmouth Konferansı, 'yapay zeka' teriminin ilk kez kullanıldığı etkinlik olarak bilinir."
+        ],
+        "headings": [
+            "YAPAY ZEKANIN TARİHİ"
+        ],
+        "data": [
+            {
+                "role": "user",
+                "content": "yapay zeka terimi ilk ne zaman kullanıldı?"
+            }
+        ]
+    },
+    {
+        "id": 76804,
+        "source": "12-_Yapay_zeka_pptx.pdf",
+        "has_answer": true,
+        "expected_answer": "Görsel algı, konuşma tanıma, öğrenme, karar verme ve doğal dil işleme gibi insan zekâsı gerektiren görevleri yerine getirebilen bilgisayar sistemlerinin teorisi ve geliştirilmesidir.",
+        "question_type": "question",
+        "relevant_sentences": [
+            "- IEEE: Görsel algı, konuşma tanıma, öğrenme, karar verme ve doğal dil işleme gibi insan zekası gerektiren görevleri yerine getirebilen bilgisayar sistemlerinin teorisi ve geliştirilmesi."
+        ],
+        "headings": [
+            "YAPAY ZEKANIN TANIMI"
+        ],
+        "data": [
+            {
+                "role": "user",
+                "content": "ieee'ye göre ai nedir?"
+            }
+        ]
+    },
+    {
+        "id": 55953,
+        "source": "12-_Yapay_zeka_pptx.pdf",
+        "has_answer": true,
+        "expected_answer": "Belirli hedeflere ulaşmak için çevresini analiz edebilen, belirli ölçüde özerk hareket edebilen ve akıllı davranışlar sergileyen sistemlerdir.",
+        "question_type": "question",
+        "relevant_sentences": [
+            "- Avrupa Komisyonu: Yapay zeka (Artificial Intelligence - AI), belirli hedeflere ulaşmak için çevrelerini analiz edebilen, belirli bir dereceye kadar özerk şekilde harekete geçebilen ve akıllı davranışlar sergileyen sistemleri ifade eder."
+        ],
+        "headings": [
+            "YAPAY ZEKANIN TANIMI"
+        ],
+        "data": [
+            {
+                "role": "user",
+                "content": "avrupa komis. yapay zekayı nasıl tanımlıyor"
+            }
+        ]
+    },
+    {
+        "id": 17654,
+        "source": "12-_Yapay_zeka_pptx.pdf",
+        "has_answer": true,
+        "expected_answer": "Evet. 1970'ler ve 1980'lerde AI Kışları olarak adlandırılan, araştırma ve yatırımların azaldığı dönemler yaşandı.",
+        "question_type": "question",
+        "relevant_sentences": [
+            "- 1970'ler ve 1980'ler, yapay zeka (AI) tarihi açısından 'AI Kışları' olarak adlandırılan dönemleri kapsar. Bu dönemler, yapay zeka araştırmalarında ve gelişmelerinde önemli bir durgunluk yaşandığı zamanları ifade eder. 'AI Kışları' terimi, bu alana olan ilginin ve yatırımların azaldığı, yapay zeka teknolojilerinde beklenen ilerlemenin gerçekleşmediği dönemleri simgeler."
+        ],
+        "headings": [
+            "YAPAY ZEKANIN TARİHİ",
+            "1980'ler: İkinci AI Kışı"
+        ],
+        "data": [
+            {
+                "role": "user",
+                "content": "ai araştırma ve yatırımlarının durulduğu dönem var mı"
+            }
+        ]
+    },
+    {
+        "id": 68808,
+        "source": "12-_Yapay_zeka_pptx.pdf",
+        "has_answer": true,
+        "expected_answer": "Eliza",
+        "question_type": "question",
+        "relevant_sentences": [
+            "- Joseph Weizenbaum tarafından geliştirilen Eliza (1964-1966), yapay zeka tarihinde önemli bir yere sahip olan erken dönem bir dil işleme programıdır. 1960'ların ortalarında geliştirilen Eliza, insan-bilgisayar etkileşiminin sınırlarını zorlayan ve doğal dil işleme (NLP) alanında öncü çalışmalardan biri olarak kabul edilir."
+        ],
+        "headings": [
+            "YAPAY ZEKANIN TARİHİ"
+        ],
+        "data": [
+            {
+                "role": "user",
+                "content": "60larda piyasaya sürülen nlp'nin adı neydi"
+            }
+        ]
+    },
+    {
+        "id": 59910,
+        "source": "12-_Yapay_zeka_pptx.pdf",
+        "has_answer": true,
+        "expected_answer": "Computing Machinery and Intelligence",
+        "question_type": "question",
+        "relevant_sentences": [
+            "Alan Turing'in 1950'de yayımlanan ünlü makalesi 'Computing Machinery and Intelligence', yapay zekanın felsefi ve teknik temellerini atar. Makine ve insan zekası arasındaki ilişkiyi sorgular."
+        ],
+        "headings": [
+            "YAPAY ZEKANIN TARİHİ"
+        ],
+        "data": [
+            {
+                "role": "user",
+                "content": "yapay zekanın felsefi temelini atan makale?"
+            }
+        ]
+    },
+    {
+        "id": 39148,
+        "source": "12-_Yapay_zeka_pptx.pdf",
+        "has_answer": true,
+        "expected_answer": "Computing Machinery and Intelligence",
+        "question_type": "question",
+        "relevant_sentences": [
+            "- Makineler Düşünebilir mi? Alan Turing'in 1950'de yayımlanan ünlü makalesi 'Computing Machinery and Intelligence', yapay zekanın felsefi ve teknik temellerini atar. Makine ve insan zekası arasındaki ilişkiyi sorgular."
+        ],
+        "headings": [
+            "YAPAY ZEKANIN TARİHİ"
+        ],
+        "data": [
+            {
+                "role": "user",
+                "content": "makineler ve insanlar arasındaki zekanın ilişkisini sorgulayan makale"
+            }
+        ]
+    },
+    {
+        "id": 44436,
+        "source": "12-_Yapay_zeka_pptx.pdf",
+        "has_answer": true,
+        "expected_answer": "1956",
+        "question_type": "question",
+        "relevant_sentences": [
+            "- 1956 yılında gerçekleşen Dartmouth Konferansı, yapay zeka tarihi için bir dönüm noktasıdır ve 'yapay zeka' teriminin ilk kez kullanıldığı etkinlik olarak bilinir."
+        ],
+        "headings": [
+            "YAPAY ZEKANIN TARİHİ"
+        ],
+        "data": [
+            {
+                "role": "user",
+                "content": "yapay zekan'nin eşik noktası olarak bilinen konferans hangi yılda yapıldı"
+            }
+        ]
+    },
+    {
+        "id": 17628,
+        "source": "12-_Yapay_zeka_pptx.pdf",
+        "has_answer": true,
+        "expected_answer": "John McCarthy",
+        "question_type": "question",
+        "relevant_sentences": [
+            "- John McCarthy tarafından 'yapay zeka' terimi bu konferansta ortaya atıldı ve bu alandaki çalışmalar için standart bir terim haline geldi."
+        ],
+        "headings": [
+            "YAPAY ZEKANIN TARİHİ"
+        ],
+        "data": [
+            {
+                "role": "user",
+                "content": "'ai' terimi ilk kim tarafından söyledi"
+            }
+        ]
+    },
+    {
+        "id": 25499,
+        "source": "12-_Yapay_zeka_pptx.pdf",
+        "has_answer": true,
+        "expected_answer": "John McCarthy",
+        "question_type": "question",
+        "relevant_sentences": [
+            "- John McCarthy tarafından 'yapay zeka' terimi bu konferansta ortaya atıldı ve bu alandaki çalışmalar için standart bir terim haline geldi."
+        ],
+        "headings": [
+            "YAPAY ZEKANIN TARİHİ"
+        ],
+        "data": [
+            {
+                "role": "user",
+                "content": "'yapay zeka' terimini kim buldu"
+            }
+        ]
+    },
+    {
+        "id": 63892,
+        "source": "12-_Yapay_zeka_pptx.pdf",
+        "has_answer": true,
+        "expected_answer": "1950'lerin sonlarında ve 1960'ların başlarında.",
+        "question_type": "question",
+        "relevant_sentences": [
+            "- İlk yapay zeka programları, 1950'lerin sonları ve 1960'ların başlarında, yapay zekanın ilk dönemlerinde geliştirildi ve bu alanda önemli kilometre taşları olarak kabul edilir."
+        ],
+        "headings": [
+            "YAPAY ZEKANIN TARİHİ"
+        ],
+        "data": [
+            {
+                "role": "user",
+                "content": "ilk ai programları ne zaman geliştirildi"
+            }
+        ]
+    },
+    {
+        "id": 38910,
+        "source": "12-_Yapay_zeka_pptx.pdf",
+        "has_answer": true,
+        "expected_answer": "Allen Newell ve Herbert A. Simon",
+        "question_type": "question",
+        "relevant_sentences": [
+            "Allen Newell ve Herbert A. Simon tarafından geliştirilen 'Logic Theorist' programıdır."
+        ],
+        "headings": [
+            "YAPAY ZEKANIN TARİHİ"
+        ],
+        "data": [
+            {
+                "role": "user",
+                "content": "logic teorist kim tarafından icat edildi"
+            }
+        ]
+    },
+    {
+        "id": 63325,
+        "source": "12-_Yapay_zeka_pptx.pdf",
+        "has_answer": true,
+        "expected_answer": "Chess Program",
+        "question_type": "question",
+        "relevant_sentences": [
+            "- Chess Program (1951 - 1952): Claude Shannon tarafından geliştirildi. Şahmat oyunu oynayabilen ilk bilgisayar programlarından biriydi. Basit şahmat stratejileri kullanarak oyun oynayabilme kapasitesine sahipti."
+        ],
+        "headings": [
+            "YAPAY ZEKANIN TARİHİ"
+        ],
+        "data": [
+            {
+                "role": "user",
+                "content": "basit şahmat stratejisine sahip programın adı"
+            }
+        ]
+    },
+    {
+        "id": 83744,
+        "source": "12-_Yapay_zeka_pptx.pdf",
+        "has_answer": true,
+        "expected_answer": "1951–1952; Claude Shannon",
+        "question_type": "question",
+        "relevant_sentences": [
+            "- Chess Program (1951 - 1952): Claude Shannon tarafından geliştirildi."
+        ],
+        "headings": [
+            "YAPAY ZEKANIN TARİHİ"
+        ],
+        "data": [
+            {
+                "role": "user",
+                "content": "chess program hangi yılda icat edildi ve mucidi kimdir?"
+            }
+        ]
+    },
+    {
+        "id": 68351,
+        "source": "12-_Yapay_zeka_pptx.pdf",
+        "has_answer": true,
+        "expected_answer": "Samuel's Checkers Program",
+        "question_type": "question",
+        "relevant_sentences": [
+            "- Samuel's Checkers Program (1950'ler): Arthur Samuel tarafından geliştirilmiştir. Dama oynamayı öğrenen bir programdır. Kendi kendine öğrenme ve performansını zamanla iyileştirme yeteneğine sahipti, bu da makine öğrenmesinin ilk örneklerinden biri olarak kabul edilir."
+        ],
+        "headings": [
+            "YAPAY ZEKANIN TARİHİ"
+        ],
+        "data": [
+            {
+                "role": "user",
+                "content": "dama oynayan ilk programın adı?"
+            }
+        ]
+    },
+    {
+        "id": 18805,
+        "source": "12-_Yapay_zeka_pptx.pdf",
+        "has_answer": true,
+        "expected_answer": "Arthur Samuel",
+        "question_type": "question",
+        "relevant_sentences": [
+            "- Samuel's Checkers Program (1950'ler): Arthur Samuel tarafından geliştirilmiştir."
+        ],
+        "headings": [
+            "YAPAY ZEKANIN TARİHİ"
+        ],
+        "data": [
+            {
+                "role": "user",
+                "content": "Checkers Program kim tarafından geliştirildi"
+            }
+        ]
+    },
+    {
+        "id": 82658,
+        "source": "12-_Yapay_zeka_pptx.pdf",
+        "has_answer": true,
+        "expected_answer": "Joseph Weizenbaum",
+        "question_type": "question",
+        "relevant_sentences": [
+            "- Joseph Weizenbaum tarafından geliştirilen Eliza (1964-1966), yapay zeka tarihinde önemli bir yere sahip olan erken dönem bir dil işleme programıdır."
+        ],
+        "headings": [
+            "YAPAY ZEKANIN TARİHİ"
+        ],
+        "data": [
+            {
+                "role": "user",
+                "content": "eliza kim tarafından geliştirildi?"
+            }
+        ]
+    },
+    {
+        "id": 10765,
+        "source": "12-_Yapay_zeka_pptx.pdf",
+        "has_answer": true,
+        "expected_answer": "1964–1966",
+        "question_type": "question",
+        "relevant_sentences": [
+            "- Joseph Weizenbaum tarafından geliştirilen Eliza (1964-1966), yapay zeka tarihinde önemli bir yere sahip olan erken dönem bir dil işleme programıdır."
+        ],
+        "headings": [
+            "YAPAY ZEKANIN TARİHİ"
+        ],
+        "data": [
+            {
+                "role": "user",
+                "content": "eliza ne zaman icat edildi"
+            }
+        ]
+    },
+    {
+        "id": 50850,
+        "source": "12-_Yapay_zeka_pptx.pdf",
+        "has_answer": true,
+        "expected_answer": "DOCTOR",
+        "question_type": "question",
+        "relevant_sentences": [
+            "- Eliza, özellikle bir psikoterapisti taklit eden 'DOCTOR' adlı bir betikle ünlüdür."
+        ],
+        "headings": [
+            "YAPAY ZEKANIN TARİHİ"
+        ],
+        "data": [
+            {
+                "role": "user",
+                "content": "eliza'nın meshur betiğinin adı ne"
+            }
+        ]
+    },
+    {
+        "id": 24606,
+        "source": "12-_Yapay_zeka_pptx.pdf",
+        "has_answer": true,
+        "expected_answer": "Kullanıcının girdilerinde anahtar kelimeleri tarayıp basit dönüşüm kuralları uygulayarak.",
+        "question_type": "question",
+        "relevant_sentences": [
+            "- Kullanıcının girdilerine anahtar kelime taraması yaparak ve basit dönüşüm kuralları uygulayarak yanıt verir."
+        ],
+        "headings": [
+            "YAPAY ZEKANIN TARİHİ"
+        ],
+        "data": [
+            {
+                "role": "user",
+                "content": "eliza nasıl yanıt veriyodu"
+            }
+        ]
+    },
+    {
+        "id": 76104,
+        "source": "12-_Yapay_zeka_pptx.pdf",
+        "has_answer": true,
+        "expected_answer": "Kullanıcının girdilerinde anahtar kelimeleri tarayıp basit dönüşüm kuralları uygulayarak.",
+        "question_type": "question",
+        "relevant_sentences": [
+            "- Kullanıcının girdilerine anahtar kelime taraması yaparak ve basit dönüşüm kuralları uygulayarak yanıt verir."
+        ],
+        "headings": [
+            "YAPAY ZEKANIN TARİHİ"
+        ],
+        "data": [
+            {
+                "role": "user",
+                "content": "eliza NLP modeli kullanıcıya nasıl cevap verebiliyordu?"
+            }
+        ]
+    },
+    {
+        "id": 43532,
+        "source": "12-_Yapay_zeka_pptx.pdf",
+        "has_answer": true,
+        "expected_answer": "John McCarthy, Marvin Minsky, Nathaniel Rochester ve Claude Shannon.",
+        "question_type": "chain",
+        "relevant_sentences": [
+            "- John McCarthy (Stanford Üniversitesi'nden), Marvin Minsky (Harvard Üniversitesi'nden), Nathaniel Rochester (IBM'den) ve Claude Shannon'ın (Bell Labs'ten) organize ettiği bu etkinliğe bu alanda çalışan önde gelen bilim insanları ve araştırmacılar katılmıştır."
+        ],
+        "headings": [
+            "YAPAY ZEKANIN TARİHİ"
+        ],
+        "standalone_question": "Dartmouth konferansını kim düzenledi?",
+        "data": [
+            {
+                "role": "user",
+                "content": "dartmouth konferansı ne amaçla düzenlendi?"
+            },
+            {
+                "role": "assistant",
+                "content": "Konferans, bilgisayarların insan zekasını taklit edebilme potansiyelini araştırmak ve bu alanda çalışmaları teşvik etmek amacıyla düzenlendi."
+            },
+            {
+                "role": "user",
+                "content": "kim düzenledi?"
+            }
+        ]
+    },
+    {
+        "id": 68568,
+        "source": "12-_Yapay_zeka_pptx.pdf",
+        "has_answer": true,
+        "expected_answer": "IBM",
+        "question_type": "chain",
+        "relevant_sentences": [
+            "- Deep Blue, IBM tarafından özel olarak satranç oynamak üzere tasarlanmış bir süperbilgisayardı."
+        ],
+        "headings": [
+            "YAPAY ZEKANIN TARİHİ"
+        ],
+        "standalone_question": "Deep Blue modelini kim geliştirdi?",
+        "data": [
+            {
+                "role": "user",
+                "content": "kasparovu yenen modelin adı neydi"
+            },
+            {
+                "role": "assistant",
+                "content": "Garry Kasparov'u mağlup eden modelin adı: Deep Blue"
+            },
+            {
+                "role": "user",
+                "content": "kim tarafından geliştirildi bu model"
+            }
+        ]
+    },
+    {
+        "id": 21407,
+        "source": "12-_Yapay_zeka_pptx.pdf",
+        "has_answer": true,
+        "expected_answer": "Bir insan, sohbet ortamında makine ile insanı ayırt edemediğinde.",
+        "question_type": "chain",
+        "relevant_sentences": [
+            "Bir insanın, bir makine ile bir insan arasında ayrım yapamadığı bir sohbet ortamında, makinenin 'zeka' gösterdiğinin kabul edilebileceği fikri"
+        ],
+        "headings": [
+            "YAPAY ZEKANIN TARİHİ"
+        ],
+        "standalone_question": "Turing testinde makine ne zaman zeki kabul edilir?",
+        "data": [
+            {
+                "role": "user",
+                "content": "makineler düşünebilir mi sorusunu kim ortaya attı?"
+            },
+            {
+                "role": "assistant",
+                "content": "Bu soru, Alan Turing'in 1950'de yayımlanan \"Computing Machinery and Intelligence\" adlı makalesiyle gündeme geldi."
+            },
+            {
+                "role": "user",
+                "content": "bununla ilgili bir test de vardı, adı neydi?"
+            },
+            {
+                "role": "assistant",
+                "content": "Turing Testi."
+            },
+            {
+                "role": "user",
+                "content": "peki bu testte makine ne zaman zeki kabul ediliyor?"
+            }
+        ]
+    },
+    {
+        "id": 28953,
+        "source": "12-_Yapay_zeka_pptx.pdf",
+        "has_answer": true,
+        "expected_answer": "Principia Mathematica",
+        "question_type": "chain",
+        "relevant_sentences": [
+            "- Program, Bertrand Russell ve Alfred North Whitehead'in 'Principia Mathematica' adlı eserindeki bazı teoremleri çözebildi ve hatta bazı durumlarda yazarlarınkinden daha etkili çözüm yolları buldu."
+        ],
+        "headings": [
+            "YAPAY ZEKANIN TARİHİ"
+        ],
+        "standalone_question": "Logic Theorist hangi kitaptaki teoremleri çözebildi",
+        "data": [
+            {
+                "role": "user",
+                "content": "ilk yapay zeka programlarından biri olan logic theorist'i kim geliştirdi"
+            },
+            {
+                "role": "assistant",
+                "content": "Logic Theorist, Allen Newell ve Herbert A. Simon tarafından geliştirildi."
+            },
+            {
+                "role": "user",
+                "content": "ne işe yarıyordu?"
+            },
+            {
+                "role": "assistant",
+                "content": "Kurallar kullanarak mantık teoremlerini ispatlamak için çözüm yolları öneriyordu."
+            },
+            {
+                "role": "user",
+                "content": "hangi kitaptaki teoremleri çözebildi"
+            }
+        ]
+    },
+    {
+        "id": 34718,
+        "source": "12-_Yapay_zeka_pptx.pdf",
+        "has_answer": true,
+        "expected_answer": "Kendi kendine öğrenip performansını zamanla iyileştirebildiği için; makine öğrenmesinin ilk örneklerinden biridir.",
+        "question_type": "chain",
+        "relevant_sentences": [
+            "- Samuel's Checkers Program (1950'ler): Arthur Samuel tarafından geliştirilmiştir. Dama oynamayı öğrenen bir programdır. Kendi kendine öğrenme ve performansını zamanla iyileştirme yeteneğine sahipti, bu da makine öğrenmesinin ilk örneklerinden biri olarak kabul edilir."
+        ],
+        "headings": [
+            "YAPAY ZEKANIN TARİHİ"
+        ],
+        "standalone_question": "Samuel's Checkers Program neden önemli sayılıyor?",
+        "data": [
+            {
+                "role": "user",
+                "content": "Samuel's Checkers Program hangi oyunu oynuyordu?"
+            },
+            {
+                "role": "assistant",
+                "content": "Dama oynamayı öğrenen bir programdı."
+            },
+            {
+                "role": "user",
+                "content": "neden önemli sayılıyor?"
+            }
+        ]
+    },
+    {
+        "id": 39264,
+        "source": "12-_Yapay_zeka_pptx.pdf",
+        "has_answer": true,
+        "expected_answer": "Kullanıcı girdilerinde anahtar kelimeleri tarayıp basit dönüşüm kuralları uygulayarak.",
+        "question_type": "chain",
+        "relevant_sentences": [
+            "- Kullanıcının girdilerine anahtar kelime taraması yaparak ve basit dönüşüm kuralları uygulayarak yanıt verir."
+        ],
+        "headings": [
+            "YAPAY ZEKANIN TARİHİ"
+        ],
+        "standalone_question": "Eliza kullanıcıya nasıl cevap üretiyordu?",
+        "data": [
+            {
+                "role": "user",
+                "content": "eliza'yı kim geliştirdi?"
+            },
+            {
+                "role": "assistant",
+                "content": "Eliza, Joseph Weizenbaum tarafından 1964-1966 yıllarında geliştirildi."
+            },
+            {
+                "role": "user",
+                "content": "en çok hangi özelliğiyle biliniyor"
+            },
+            {
+                "role": "assistant",
+                "content": "Bir psikoterapisti taklit eden \"DOCTOR\" adlı betikle ünlüdür."
+            },
+            {
+                "role": "user",
+                "content": "kullanıcıya nasıl cevap üretiyordu peki?"
+            }
+        ]
+    },
+    {
+        "id": 42851,
+        "source": "12-_Yapay_zeka_pptx.pdf",
+        "has_answer": true,
+        "expected_answer": "Warren ve Pereira tarafından geliştirildi; doğal dildeki sorguları anlayıp veritabanı sorgularına çevirebiliyordu.",
+        "question_type": "chain",
+        "relevant_sentences": [
+            "- Warren ve Pereira tarafından geliştirilen CHAT-80 (1970'lerin Sonu), doğal dilde yazılmış sorguları anlayıp, veritabanı sorgularına çevirebilen bir programdı. Doğal dil sorgulama ve veritabanı etkileşimlerinde önemli bir gelişmeydi."
+        ],
+        "headings": [
+            "YAPAY ZEKANIN TARİHİ"
+        ],
+        "standalone_question": "CHAT-80 programı kimler tarafından geliştirildi ve neler yapabiliyordu?",
+        "data": [
+            {
+                "role": "user",
+                "content": "SHRDLU neydi?"
+            },
+            {
+                "role": "assistant",
+                "content": "Terry Winograd tarafından geliştirilen, basit komutları anlayıp bir blok dünyasında eylemler gerçekleştirebilen bir NLP programıydı."
+            },
+            {
+                "role": "user",
+                "content": "CHAT-80 de aynı dönemde mi geliştirildi?"
+            },
+            {
+                "role": "assistant",
+                "content": "CHAT-80, SHRDLU'dan (1968-1970) sonra, 1970'lerin sonunda geliştirildi."
+            },
+            {
+                "role": "user",
+                "content": "onu kimler yaptı ve ne yapabiliyordu?"
+            }
+        ]
+    },
+    {
+        "id": 47039,
+        "source": "12-_Yapay_zeka_pptx.pdf",
+        "has_answer": true,
+        "expected_answer": "1980'lerin başındaki küresel ekonomik durgunluk teknoloji yatırımlarının azalmasına yol açtı.",
+        "question_type": "chain",
+        "relevant_sentences": [
+            "- Ekonomik Faktörler: 1980'lerin başında küresel ekonomik durgunluk, teknoloji yatırımlarının azalmasına neden oldu."
+        ],
+        "headings": [
+            "1980'ler: İkinci AI Kışı"
+        ],
+        "standalone_question": "İkinci AI Kışının ortaya çıkmasının ekonomik sebepleri nelerdi?",
+        "data": [
+            {
+                "role": "user",
+                "content": "ikinci AI kışı ne zaman yaşandı?"
+            },
+            {
+                "role": "assistant",
+                "content": "İkinci AI Kışı 1980'lerde yaşandı."
+            },
+            {
+                "role": "user",
+                "content": "ekonomik sebebi neydi"
+            }
+        ]
+    },
+    {
+        "id": 51682,
+        "source": "12-_Yapay_zeka_pptx.pdf",
+        "has_answer": true,
+        "expected_answer": "Çok katmanlı sinir ağlarının etkin biçimde eğitilmesini sağladı.",
+        "question_type": "chain",
+        "relevant_sentences": [
+            "- Geri Yayılım (Backpropagation): Bu algoritma, çok katmanlı sinir ağlarının etkin bir şekilde eğitilmesini sağladı."
+        ],
+        "headings": [
+            "YAPAY ZEKANIN TARİHİ"
+        ],
+        "standalone_question": "Geri yayılım (backpropagation) algoritması ne sağladı?",
+        "data": [
+            {
+                "role": "user",
+                "content": "1990'larda sinir ağları neden tekrar popüler oldu?"
+            },
+            {
+                "role": "assistant",
+                "content": "Özellikle geri yayılım (backpropagation) algoritması sayesinde yeniden popülerlik kazandı."
+            },
+            {
+                "role": "user",
+                "content": "bu algoritma ne sağladı?"
+            }
+        ]
+    },
+    {
+        "id": 56374,
+        "source": "12-_Yapay_zeka_pptx.pdf",
+        "has_answer": true,
+        "expected_answer": "3,5–2,5; Deep Blue kazandı.",
+        "question_type": "chain",
+        "relevant_sentences": [
+            "Deep Blue, 1997'deki rövanşta Kasparov'u 3.5 - 2.5 skorla yendi."
+        ],
+        "headings": [
+            "YAPAY ZEKANIN TARİHİ"
+        ],
+        "standalone_question": "Gary Kasparov ile IBM Deep Blue arasındaki rövanş kaç kaç bitti",
+        "data": [
+            {
+                "role": "user",
+                "content": "Deep Blue nedir?"
+            },
+            {
+                "role": "assistant",
+                "content": "IBM tarafından özel olarak satranç oynamak üzere tasarlanmış bir süperbilgisayardır."
+            },
+            {
+                "role": "user",
+                "content": "kasparovla ilk maçını kazanmış mıydı?"
+            },
+            {
+                "role": "assistant",
+                "content": "Hayır, 1996'daki ilk maçta Kasparov galip gelmişti."
+            },
+            {
+                "role": "user",
+                "content": "rövanş kaç kaç bitti"
+            }
+        ]
+    },
+    {
+        "id": 60925,
+        "source": "12-_Yapay_zeka_pptx.pdf",
+        "has_answer": true,
+        "expected_answer": "Büyük veri kümelerinin kullanılabilirliği ve GPU’lar gibi güçlü hesaplama kaynaklarına erişimin artması.",
+        "question_type": "chain",
+        "relevant_sentences": [
+            "Derin öğrenmenin yükselişi, büyük veri setlerinin kullanılabilirliği ve GPU'lar (Grafik İşlem Birimleri) gibi güçlü hesaplama kaynaklarının erişilebilirliği ile paralellik gösterdi."
+        ],
+        "headings": [
+            "YAPAY ZEKANIN TARİHİ"
+        ],
+        "standalone_question": "2010'larda ortaya çıkan derin öğrenme algoritmalarının yükselişinde neler etkili oldu?",
+        "data": [
+            {
+                "role": "user",
+                "content": "2010'larda yapay zekada öne çıkan gelişme neydi?"
+            },
+            {
+                "role": "assistant",
+                "content": "2010'larda derin öğrenme algoritmalarının yükselişi öne çıktı."
+            },
+            {
+                "role": "user",
+                "content": "bu yükselişte neler etkili oldu?"
+            }
+        ]
+    },
+    {
+        "id": 65148,
+        "source": "12-_Yapay_zeka_pptx.pdf",
+        "has_answer": true,
+        "expected_answer": "İnsan benzeri metin üretebilir, otomatik çeviri ve özetleme yapabilir, ayrıca diğer karmaşık dil görevlerini yerine getirebilirler.",
+        "question_type": "chain",
+        "relevant_sentences": [
+            "- GPT-3 gibi ileri seviye dil modelleri, doğal dil işleme (NLP) alanında devrim yaratıyor. Bu modeller, insan benzeri metin üretimi, otomatik çeviri, özetleme ve diğer karmaşık dil görevlerini gerçekleştirebiliyor."
+        ],
+        "headings": [
+            "YAPAY ZEKANIN TARİHİ"
+        ],
+        "standalone_question": "GPT-3 gibi ileri seviye dil modelleri hangi işleri yapabiliyor?",
+        "data": [
+            {
+                "role": "user",
+                "content": "2020'lerde doğal dil işlemede devrim yaratan modellere bir örnek verir misin?"
+            },
+            {
+                "role": "assistant",
+                "content": "GPT-3 gibi ileri seviye dil modelleri buna örnektir."
+            },
+            {
+                "role": "user",
+                "content": "bu tür modeller hangi işleri yapabiliyor?"
+            }
+        ]
+    },
+    {
+        "id": 69730,
+        "source": "12-_Yapay_zeka_pptx.pdf",
+        "has_answer": true,
+        "expected_answer": "Bilim, mühendislik, tıp ve sanat.",
+        "question_type": "chain",
+        "relevant_sentences": [
+            "AGI, bilim, mühendislik, tıp ve sanat gibi pek çok alanda devrim yaratabilir."
+        ],
+        "headings": [
+            "Genel Amaçlı Yapay Zeka (AGI)"
+        ],
+        "standalone_question": "AGI hangi alanlarda devrim yaratabilir?",
+        "data": [
+            {
+                "role": "user",
+                "content": "AGI ne demek?"
+            },
+            {
+                "role": "assistant",
+                "content": "AGI (Genel Amaçlı Yapay Zeka), çok çeşitli zihinsel görevleri insan seviyesinde veya daha iyi yerine getirebilen sistemleri ifade eder."
+            },
+            {
+                "role": "user",
+                "content": "şu an var mı böyle bir sistem?"
+            },
+            {
+                "role": "assistant",
+                "content": "Kaynağa göre mevcut sistemler belirli görevlerde insan zekasını taklit edebiliyor veya aşabiliyor; AGI ise gelecekte hedeflenebilecek bir aşama."
+            },
+            {
+                "role": "user",
+                "content": "hangi alanlarda devrim yaratabilir"
+            }
+        ]
+    },
+    {
+        "id": 74286,
+        "source": "12-_Yapay_zeka_pptx.pdf",
+        "has_answer": true,
+        "expected_answer": "Hayır. Henüz gerçekleştirilmiş bir hedef değildir.",
+        "question_type": "chain",
+        "relevant_sentences": [
+            "- Güçlü AI: Güçlü AI, kendisinin ve çevresinin farkında olduğunu ve öz-refleksiyon yapabildiğini öne süren bir kavramdır, ancak bu henüz gerçekleştirilmiş bir hedef değildir."
+        ],
+        "headings": [
+            "YAPAY ZEKA ve FELSEFE"
+        ],
+        "standalone_question": "Güçlü AI kavramı gerçekleştirilebildi mi?",
+        "data": [
+            {
+                "role": "user",
+                "content": "zayıf AI nedir?"
+            },
+            {
+                "role": "assistant",
+                "content": "Sadece belirli görevleri yerine getirmek üzere programlanmış, kendi varlığının veya eylemlerinin farkında olmayan yapay zekadır."
+            },
+            {
+                "role": "user",
+                "content": "güçlü olanın farkı ne?"
+            },
+            {
+                "role": "assistant",
+                "content": "Güçlü AI, kendisinin ve çevresinin farkında olduğu ve öz-refleksiyon yapabildiği öne sürülen bir kavramdır."
+            },
+            {
+                "role": "user",
+                "content": "peki bu gerçekleştirilebildi mi?"
+            }
+        ]
+    },
+    {
+        "id": 79561,
+        "source": "12-_Yapay_zeka_pptx.pdf",
+        "has_answer": true,
+        "expected_answer": "TensorFlow ve Theano",
+        "question_type": "chain",
+        "relevant_sentences": [
+            "- Keras: Yüksek seviyeli bir nöral ağ API'si olan Keras, TensorFlow ve Theano üzerine inşa edilmiştir ve hızlı deney yapmayı kolaylaştırır."
+        ],
+        "headings": [
+            "Makine Öğrenmesi ve Derin Öğrenme Platformları"
+        ],
+        "standalone_question": "Keras hangi kütüphaneler üzerine kuruludur",
+        "data": [
+            {
+                "role": "user",
+                "content": "keras ne için kullanılır?"
+            },
+            {
+                "role": "assistant",
+                "content": "Keras, yüksek seviyeli bir nöral ağ API'sidir ve hızlı deney yapmayı kolaylaştırır."
+            },
+            {
+                "role": "user",
+                "content": "hangi kütüphanelerin üzerine kurulu?"
+            }
+        ]
+    },
+    {
+        "id": 85307,
+        "source": "12-_Yapay_zeka_pptx.pdf",
+        "has_answer": true,
+        "expected_answer": "Microsoft tarafından; drone ve otonom araç simülasyonları için.",
+        "question_type": "chain",
+        "relevant_sentences": [
+            "- AirSim: Microsoft tarafından geliştirilen, drone ve otonom araç simülasyonları için açık kaynaklı bir platform."
+        ],
+        "headings": [
+            "Robotik ve Otonom Sistemler"
+        ],
+        "standalone_question": "AirSim kim tarafından ve hangi simülasyonlar için geliştirildi",
+        "data": [
+            {
+                "role": "user",
+                "content": "robotik simülasyonlar için hangi araçlar kullanılabilir?"
+            },
+            {
+                "role": "assistant",
+                "content": "Gazebo, V-REP (CoppeliaSim) ve AirSim kullanılabilir."
+            },
+            {
+                "role": "user",
+                "content": "sonuncusunu kim geliştirdi ve neyin simülasyonu için?"
+            }
+        ]
+    },
+    {
+        "id": 92814,
+        "source": "12-_Yapay_zeka_pptx.pdf",
+        "has_answer": true,
+        "expected_answer": "Kanser teşhisi ve tedavisi için.",
+        "question_type": "chain",
+        "relevant_sentences": [
+            "- PathAI: Patoloji alanında AI destekli tanı ve araştırma çözümleri sunar, kanser teşhisi ve tedavisi için kullanılır."
+        ],
+        "headings": [
+            "Sağlık ve Biyoteknoloji"
+        ],
+        "standalone_question": "PathAI patoloji alanında hangi hastalıkların tedavisinde kullanılıyor",
+        "data": [
+            {
+                "role": "user",
+                "content": "patoloji alanında çalışan bir yapay zeka aracı var mı?"
+            },
+            {
+                "role": "assistant",
+                "content": "Evet, PathAI patoloji alanında AI destekli tanı ve araştırma çözümleri sunuyor."
+            },
+            {
+                "role": "user",
+                "content": "hangi hastalıkta kullanılıyor?"
+            }
+        ]
+    },
+    {
+        "id": 11111,
+        "has_answer": false,
+        "expected_answer": "Verilen kaynakta bu bilgiyi edinemedim.",
+        "question_type": "question",
+        "data": [
+            {
+                "role": "user",
+                "content": "antropic hangi yılda kuruldu?"
+            }
+        ]
+    },
+    {
+        "id": 11112,
+        "has_answer": false,
+        "expected_answer": "Verilen kaynakta bu bilgiyi edinemedim.",
+        "question_type": "question",
+        "data": [
+            {
+                "role": "user",
+                "content": "claude modelleri hangi firmaya ait"
+            }
+        ]
+    },
+    {
+        "id": 11113,
+        "has_answer": false,
+        "expected_answer": "Verilen kaynakta bu bilgiyi edinemedim.",
+        "question_type": "question",
+        "data": [
+            {
+                "role": "user",
+                "content": "perplexity tam olarak ne işe yarıyor?"
+            }
+        ]
+    },
+    {
+        "id": 11114,
+        "has_answer": false,
+        "expected_answer": "Verilen kaynakta bu bilgiyi edinemedim.",
+        "question_type": "question",
+        "data": [
+            {
+                "role": "user",
+                "content": "alexnet projesini kimler geliştirdi"
+            }
+        ]
+    },
+    {
+        "id": 11115,
+        "has_answer": false,
+        "expected_answer": "Verilen kaynakta bu bilgiyi edinemedim.",
+        "question_type": "question",
+        "data": [
+            {
+                "role": "user",
+                "content": "geoffrey hinton kimdir?"
+            }
+        ]
+    },
+    {
+        "id": 11116,
+        "has_answer": false,
+        "expected_answer": "Verilen kaynakta bu bilgiyi edinemedim.",
+        "question_type": "question",
+        "data": [
+            {
+                "role": "user",
+                "content": "backpropagation çalışmalarını kim veya kimler yürüttü"
+            }
+        ]
+    },
+    {
+        "id": 11117,
+        "has_answer": false,
+        "expected_answer": "Verilen kaynakta bu bilgiyi edinemedim.",
+        "question_type": "question",
+        "data": [
+            {
+                "role": "user",
+                "content": "yoshua bengio kimdir?"
+            }
+        ]
+    },
+    {
+        "id": 11118,
+        "has_answer": false,
+        "expected_answer": "Verilen kaynakta bu bilgiyi edinemedim.",
+        "question_type": "question",
+        "data": [
+            {
+                "role": "user",
+                "content": "meşhur deep learning ders kitabının yazarları kimler"
+            }
+        ]
+    },
+    {
+        "id": 13582,
+        "has_answer": false,
+        "expected_answer": "Verilen kaynakta bu bilgiyi edinemedim.",
+        "question_type": "chain",
+        "data": [
+            {
+                "role": "user",
+                "content": "yapay zeka terimi ilk nerede kullanıldı?"
+            },
+            {
+                "role": "assistant",
+                "content": "\"Yapay zeka\" terimi ilk kez 1956'daki Dartmouth Konferansı'nda kullanıldı."
+            },
+            {
+                "role": "user",
+                "content": "peki konferans kaç hafta sürdü?"
+            }
+        ]
+    },
+    {
+        "id": 24796,
+        "has_answer": false,
+        "expected_answer": "Verilen kaynakta bu bilgiyi edinemedim.",
+        "question_type": "chain",
+        "data": [
+            {
+                "role": "user",
+                "content": "Turing Testi nedir?"
+            },
+            {
+                "role": "assistant",
+                "content": "Bir insanın, sohbet ortamında makine ile insanı ayırt edememesi durumunda makinenin \"zeka\" gösterdiğinin kabul edilebileceği fikridir."
+            },
+            {
+                "role": "user",
+                "content": "bu testi ilk geçen program hangisiydi"
+            }
+        ]
+    },
+    {
+        "id": 31845,
+        "has_answer": false,
+        "expected_answer": "Verilen kaynakta bu bilgiyi edinemedim.",
+        "question_type": "chain",
+        "data": [
+            {
+                "role": "user",
+                "content": "Logic Theorist'i kim geliştirdi?"
+            },
+            {
+                "role": "assistant",
+                "content": "Allen Newell ve Herbert A. Simon tarafından geliştirildi."
+            },
+            {
+                "role": "user",
+                "content": "hangi programlama diliyle yazmışlar?"
+            }
+        ]
+    },
+    {
+        "id": 38617,
+        "has_answer": false,
+        "expected_answer": "Verilen kaynakta bu bilgiyi edinemedim.",
+        "question_type": "chain",
+        "data": [
+            {
+                "role": "user",
+                "content": "ilk dil işleme programlarından birine örnek verir misin"
+            },
+            {
+                "role": "assistant",
+                "content": "Joseph Weizenbaum tarafından 1964-1966 yıllarında geliştirilen Eliza örnek verilebilir."
+            },
+            {
+                "role": "user",
+                "content": "geliştiricisi o sırada hangi üniversitede çalışıyordu?"
+            }
+        ]
+    },
+    {
+        "id": 45923,
+        "has_answer": false,
+        "expected_answer": "Verilen kaynakta bu bilgiyi edinemedim.",
+        "question_type": "chain",
+        "data": [
+            {
+                "role": "user",
+                "content": "Kasparov'u hangi bilgisayar yendi?"
+            },
+            {
+                "role": "assistant",
+                "content": "IBM'in Deep Blue adlı süperbilgisayarı 1997'de Kasparov'u yendi."
+            },
+            {
+                "role": "user",
+                "content": "kaç yılında ilk kez karşılaştılar?"
+            },
+            {
+                "role": "assistant",
+                "content": "İlk maç 1996'da yapıldı ve Kasparov galip geldi."
+            },
+            {
+                "role": "user",
+                "content": "onu geliştiren ekibin başında kim vardı?"
+            }
+        ]
+    },
+    {
+        "id": 53478,
+        "has_answer": false,
+        "expected_answer": "Verilen kaynakta bu bilgiyi edinemedim.",
+        "question_type": "chain",
+        "data": [
+            {
+                "role": "user",
+                "content": "AGI nedir?"
+            },
+            {
+                "role": "assistant",
+                "content": "Genel Amaçlı Yapay Zeka (AGI), çok çeşitli zihinsel görevleri insan seviyesinde veya daha iyi yerine getirebilen sistemleri ifade eder."
+            },
+            {
+                "role": "user",
+                "content": "kaç yılında geliştirileceği tahmin ediliyor?"
+            }
+        ]
+    },
+    {
+        "id": 57206,
+        "has_answer": false,
+        "expected_answer": "Verilen kaynakta bu bilgiyi edinemedim.",
+        "question_type": "chain",
+        "data": [
+            {
+                "role": "user",
+                "content": "1980'lerde yapay zeka alanında ne yaşandı?"
+            },
+            {
+                "role": "assistant",
+                "content": "İkinci AI Kışı yaşandı; yatırımlar azaldı ve araştırmalar yavaşladı."
+            },
+            {
+                "role": "user",
+                "content": "fonlar yüzde kaç azalmıştı?"
+            }
+        ]
+    },
+    {
+        "id": 68143,
+        "has_answer": false,
+        "expected_answer": "Verilen kaynakta bu bilgiyi edinemedim.",
+        "question_type": "chain",
+        "data": [
+            {
+                "role": "user",
+                "content": "2020'lerde öne çıkan dil modellerine örnek verir misin?"
+            },
+            {
+                "role": "assistant",
+                "content": "GPT-3 gibi ileri seviye dil modelleri öne çıkıyor."
+            },
+            {
+                "role": "user",
+                "content": "bu modelin kaç parametresi var?"
+            }
+        ]
+    },
+    {
+        "id": 76592,
+        "has_answer": false,
+        "expected_answer": "Verilen kaynakta bu bilgiyi edinemedim.",
+        "question_type": "chain",
+        "data": [
+            {
+                "role": "user",
+                "content": "Keras nedir?"
+            },
+            {
+                "role": "assistant",
+                "content": "TensorFlow ve Theano üzerine inşa edilmiş, yüksek seviyeli bir nöral ağ API'sidir."
+            },
+            {
+                "role": "user",
+                "content": "ilk sürümü hangi yıl yayınlandı?"
+            }
+        ]
+    },
+    {
+        "id": 88461,
+        "has_answer": false,
+        "expected_answer": "Verilen kaynakta bu bilgiyi edinemedim.",
+        "question_type": "chain",
+        "data": [
+            {
+                "role": "user",
+                "content": "patoloji alanında kullanılan bir yapay zeka çözümü var mı?"
+            },
+            {
+                "role": "assistant",
+                "content": "Evet, PathAI patoloji alanında AI destekli tanı ve araştırma çözümleri sunuyor."
+            },
+            {
+                "role": "user",
+                "content": "bu şirket ne zaman kuruldu?"
+            }
+        ]
+    }
+]

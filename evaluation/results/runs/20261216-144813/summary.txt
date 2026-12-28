@@ -1,0 +1,57 @@
+==================== EVALUATION ÖZETİ: 20261216-144813 ====================
+Örnek sayısı: 71
+Hata alan örnekler (0): []
+
+## question: 44 örnek (36 cevaplanabilir)
+Baseline (ham soru) Hit@3: %91.7 (33/36) | MRR: 0.880
+Tool çağırma oranı: %100.0 (36/36)
+Rewrite Hit@3: %91.7 (33/36) | MRR: 0.824
+
+Baseline × Rewrite (n=36)
+                 rewrite=1   rewrite=0
+  baseline=1            33           0
+  baseline=0             0           3
+  baseline=1, rewrite=0 (rewrite bozdu): []
+  baseline=0, rewrite=1 (rewrite düzeltti): []
+
+## chain: 27 örnek (17 cevaplanabilir)
+Baseline (bağımsız soru = ideal rewrite) Hit@3: %88.2 (15/17) | MRR: 0.882
+Tool çağırma oranı: %100.0 (17/17)
+Rewrite Hit@3: %88.2 (15/17) | MRR: 0.882
+
+Baseline × Rewrite (n=17)
+                 rewrite=1   rewrite=0
+  baseline=1            15           0
+  baseline=0             0           2
+  baseline=1, rewrite=0 (rewriter referansı çözemedi): []
+  baseline=0, rewrite=1 (bağımsız soruyu kontrol et): []
+
+## Üretim (tüm tipler)
+Correctness (cevaplanabilir, uçtan uca): %100.0 (53/53)
+Correctness (kanıt bağlamdayken): %100.0 (48/48)
+Doğru reddetme (cevapsız sorular): %61.1 (11/18)
+Faithfulness ortalaması: 0.802 (n=64)
+Desteklenmeyen iddia içeren yanıtlar: [30196, 86582, 59910, 39148, 62848, 83744, 68351, 24606, 76104, 21407, 39264, 51682, 60925, 92814, 11112, 11113, 11115, 11118, 31845, 38617, 45923]
+
+Kanıt bağlamda × Model 'kaynak yeterli' dedi (n=53)
+                 yeterli=1   yeterli=0
+  kanıt=1               48           0
+  kanıt=0                5           0
+  kanıt=1, yeterli=0 (kanıt vardı ama 'yetersiz' dedi): []
+  kanıt=0, yeterli=1 (kanıt yokken 'yeterli' dedi: uydurma riski): [62848, 10765, 45544, 21407, 60925]
+
+Kanıt bağlamda × Cevap doğru (n=53)
+                   doğru=1     doğru=0
+  kanıt=1               48           0
+  kanıt=0                5           0
+  kanıt=1, doğru=0 (kanıt vardı ama yanlış: üretim sorunu): []
+  kanıt=0, doğru=1 (kanıt yokken doğru: etiket eksik ya da parametrik bilgi): [62848, 10765, 45544, 21407, 60925]
+
+## NLI kaynak tespiti
+Kaynak gösterme oranı (cevaplanabilir): %62.3 (33/53)
+Doğru kaynak (gösterilenler içinde): %72.7 (24/33)
+Cevapsız soruda kaynak gösterdi: %5.6 (1/18)
+
+## Gecikme
+Ortalama TTFT: 3.147s (n=71)
+Ortalama NLI süresi: 0.357s (n=71)

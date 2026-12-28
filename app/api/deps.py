@@ -3,7 +3,6 @@ from app.api.schemas import Chat
 from app.container import Container
 from app.services.retrieval import Retriever
 from app.services.chat import ChatService
-from app.services.nli import NLIService
 from app.services.ingest import IngestionService
     
 def get_container(request: Request) -> Container:
@@ -11,9 +10,6 @@ def get_container(request: Request) -> Container:
 
 def get_retriever(container: Container = Depends(get_container)) -> Retriever:
     return container.retriever
-
-def get_nli(container: Container = Depends(get_container)) -> NLIService:
-    return container.nli_service
 
 def get_ingestion_service(container: Container = Depends(get_container)) -> IngestionService:
     return container.ingestion_service

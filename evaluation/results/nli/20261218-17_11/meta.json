@@ -1,0 +1,8 @@
+{
+  "started_at": "17:11",
+  "n_examples": 38,
+  "model_name": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+  "threshold": 0.5,
+  "max_tokens": 512,
+  "chunk_limit": 3
+}

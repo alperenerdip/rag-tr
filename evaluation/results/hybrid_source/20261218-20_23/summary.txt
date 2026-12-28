@@ -1,0 +1,8 @@
+===================== HYBRID SOURCE EVALUATION OZET - 38 ORNEK =====================
+Kaynak gösterme oranı: 100.00% - (38/38)
+Hit rate: 92.11% - (35/38)
+Average Latency: 0.09s
+Cevabı olmayan soruda kaynak gösterimi: - (0/0)
+Cevabı olmayan soruda kaynak gösterilenlerin ID'leri: []
+Cevabı olan ama bulunamayan örneklerin ID'leri: []
+

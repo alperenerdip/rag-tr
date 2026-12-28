@@ -1,4 +1,4 @@
-from app.domain import Child
+from app.domain import Chunk
 from app.config import Settings
 from qdrant_client import models
 from app.ml.models import MLModels
@@ -27,7 +27,7 @@ class Retriever:
             self.config.child_max_tokens
         )
         
-    def retrieve(self, prompt: str) -> list[Child]:
+    def retrieve(self, prompt: str) -> list[Chunk]:
         query = f"query: {prompt}"
         d_query = next(self.dense_model.query_embed(query))
         s_embed = next(self.sparse_model.query_embed(prompt))
@@ -44,19 +44,19 @@ class Retriever:
             limit=self.config.query_limit
         )
 
-        children, documents = [], []
+        chunks, documents = [], []
         for p in query.points:
-            children.append(Child(parent_id=p.payload["parent_id"], text=p.payload["text"], source=p.payload["file_name"], chunk_no=p.payload["chunk_no"]))
+            chunks.append(Chunk(id=p.id, text=p.payload["text"], headings=p.payload["headings"], source=p.payload["file_name"], chunk_no=p.payload["chunk_no"]))
             documents.append(p.payload["text"])
 
         new_scores = list(self.reranker_model.rerank(query=prompt, documents=documents))
 
-        output = list(zip(new_scores, children))
+        output = list(zip(new_scores, chunks))
         output.sort(key=lambda x: x[0], reverse=True)
 
         results = []
         for t in output:
             results.append(t[1])
-
+        
         n = self.config.return_limit
         return results[:n]
