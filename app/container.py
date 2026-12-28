@@ -63,7 +63,6 @@ def build_container(config: Settings, stack: ExitStack) -> Container:
         ingestion_service=ingestion_service,
         models=models,
         chunkings=chunkings,
-        nli=nli,
         session_store=session_store,
         rate_limiter=rate_limiter,
         chat_service=chat_service
