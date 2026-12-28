@@ -2,10 +2,11 @@
 .venv/
 .vscode
 __pycache__/
+.pytest_cache/
 logs
 qdrant_data
 redis_data
 chunks/
 x.py
 todo.txt
-datasets/
+test_data.py

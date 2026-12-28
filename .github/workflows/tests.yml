@@ -1,0 +1,30 @@
+name: tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Repo'yu indir
+        uses: actions/checkout@v7
+
+      - name: uv ve Python'ı kur
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.13"
+
+      - name: Dependency'leri kur
+        run: uv sync --locked
+
+      - name: Testleri çalıştır
+        run: uv run --locked python -m pytest tests

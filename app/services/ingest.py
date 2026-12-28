@@ -8,7 +8,6 @@ from app.domain import Chunk
 from app.config import Settings
 from qdrant_client import QdrantClient, models
 from app.ml.models import MLModels, Chunkings
-from app.stores.parent_store import ParentStore
 from docling_core.types.io import DocumentStream
 from docling.document_converter import DocumentConverter
 logger = logging.getLogger(__name__)
@@ -44,7 +43,7 @@ class IngestValidationError(Exception):
     pass
 
 class IngestionService:
-    def __init__(self, config: Settings, models: MLModels, chunkings: Chunkings, client: QdrantClient, converter: DocumentConverter, ps: ParentStore):
+    def __init__(self, config: Settings, models: MLModels, chunkings: Chunkings, client: QdrantClient, converter: DocumentConverter):
         self.config = config
         self.converter = converter
         self.client = client
@@ -53,7 +52,6 @@ class IngestionService:
         self.tokenizer_model = chunkings.tokenizer_model
         self.tokenizer = chunkings.tokenizer
         self.chunker = chunkings.chunker
-        self.ps = ps
 
     def ensure_collection(self):
         if not self.client.collection_exists(self.config.collection_name):
@@ -99,7 +97,7 @@ class IngestionService:
             file_size = file.data.tell()
             file.data.seek(0)
             
-            if (int(file_size / (1024*1024))) >= self.config.max_file_size_mb:
+            if file_size >= (self.config.max_file_size_mb * 1024 * 1024):
                 rejected.append(Rejected(name=file.name, reason=f"{self.config.max_file_size_mb}MB ve üzeri dosya boyutu."))
                 file.data.close()
 
@@ -126,14 +124,14 @@ class IngestionService:
             data = self.converter.convert(doc).document
             return data
 
-    def _chunk(self, data, file_name) -> list[Chunk]:
+    def _chunk(self, data, file_name: str) -> list[Chunk]:
         chunks = list(self.chunker.chunk(data))
         chunk_list = []
         for i, chunk in enumerate(chunks):
             chunk_no = i+1
             headings = chunk.meta.headings
             text = self.chunker.contextualize(chunk)
-            namespace = str(chunk_no)
+            namespace = str(chunk_no) + file_name
             uid = str(uuid.uuid3(uuid.NAMESPACE_DNS, namespace))
             chunk_list.append(Chunk(id=uid, text=text, headings=headings, source=file_name, chunk_no=chunk_no))
 
