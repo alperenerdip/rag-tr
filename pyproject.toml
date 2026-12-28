@@ -13,6 +13,7 @@ dependencies = [
     "python-dotenv>=1.2.4",
     "python-multipart>=0.0.37",
     "qdrant-client>=1.20.1",
+    "rapidfuzz>=4.0.1",
     "redis>=8.2.1",
     "rich>=15.0.0",
     "transformers>=5.27.1",
